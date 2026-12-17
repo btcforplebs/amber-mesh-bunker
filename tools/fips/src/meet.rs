@@ -46,6 +46,12 @@ pub const DIAL_WAIT: Duration = Duration::from_secs(5);
 pub const SKIP_FOR: Duration = Duration::from_secs(600);
 /// A candidate set read earlier is used for this long when no relay answers.
 pub const CACHE_MAX_AGE: Duration = Duration::from_secs(24 * 3600);
+/// While nothing links, a read is repeated no sooner than this, doubling up
+/// to [`READ_BACKOFF_MAX`]. One read is about 1 MB of adverts.
+pub const READ_BACKOFF_MIN: Duration = Duration::from_secs(600);
+pub const READ_BACKOFF_MAX: Duration = Duration::from_secs(3600);
+/// After a read no relay answered (costs next to nothing): try again after.
+pub const READ_RETRY_FAILED: Duration = Duration::from_secs(60);
 /// How often the links are checked.
 const CHECK_EVERY: Duration = Duration::from_secs(5);
 /// Bound on what one relay may hand us; the advert set is a few hundred.
@@ -356,19 +362,73 @@ pub struct Meet {
     relays_answered: usize,
     skip: HashMap<String, Instant>,
     status: SharedStatus,
+    reads: ReadGate,
+}
+
+/// When `meet/1` reads the relays again (MEET.md step 5): on start, on the
+/// first loss of every link, and otherwise, while nothing links, only after
+/// a backoff that starts at [`READ_BACKOFF_MIN`] and doubles to
+/// [`READ_BACKOFF_MAX`]. Between reads the walk re-dials from the ranking it
+/// already has.
+#[derive(Debug)]
+pub struct ReadGate {
+    last: Option<(Instant, bool)>,
+    had_links: bool,
+    backoff: Duration,
+}
+
+impl Default for ReadGate {
+    fn default() -> Self {
+        Self { last: None, had_links: false, backoff: READ_BACKOFF_MIN }
+    }
+}
+
+impl ReadGate {
+    pub fn due(&self, up: usize, now: Instant) -> bool {
+        if up > 0 {
+            return false;
+        }
+        match self.last {
+            None => true,
+            Some(_) if self.had_links => true,
+            Some((at, false)) => now.duration_since(at) >= READ_RETRY_FAILED,
+            Some((at, true)) => now.duration_since(at) >= self.backoff,
+        }
+    }
+
+    /// A read happened at `now`; `answered` is whether any relay answered.
+    pub fn read(&mut self, now: Instant, answered: bool) {
+        if answered && self.last.is_some_and(|(_, ok)| ok) && !self.had_links {
+            self.backoff = (self.backoff * 2).min(READ_BACKOFF_MAX);
+        }
+        self.had_links = false;
+        self.last = Some((now, answered));
+    }
+
+    pub fn links(&mut self, up: usize) {
+        if up > 0 {
+            self.had_links = true;
+            self.backoff = READ_BACKOFF_MIN;
+        }
+    }
 }
 
 impl Meet {
     pub fn new(ctl: PathBuf, own_npub: &str, status: SharedStatus) -> Self {
         let own = PublicKey::parse(own_npub).ok().map(|k| k.to_hex());
-        Self { ctl, own, relays: RELAYS.to_vec(), ranked: Vec::new(), read_at: None, relays_answered: 0, skip: HashMap::new(), status }
+        Self { ctl, own, relays: RELAYS.to_vec(), ranked: Vec::new(), read_at: None, relays_answered: 0, skip: HashMap::new(), status, reads: ReadGate::default() }
     }
 
     /// Run until `stop` fires.
     pub async fn run(mut self, mut stop: tokio::sync::oneshot::Receiver<()>) {
         self.publish("starting", &HashMap::new());
+        // `stop` is watched during the check too, so turning the bunker off
+        // never waits on a read or a dial walk.
         loop {
-            self.check().await;
+            tokio::select! {
+                _ = &mut stop => break,
+                _ = self.check() => {}
+            }
             tokio::select! {
                 _ = &mut stop => break,
                 _ = tokio::time::sleep(CHECK_EVERY) => {}
@@ -386,7 +446,8 @@ impl Meet {
             }
         };
         let up = self.up_count(&seen);
-        if up == 0 {
+        self.reads.links(up);
+        if self.reads.due(up, Instant::now()) {
             self.read().await;
         }
         if up < WANT_LINKS {
@@ -407,6 +468,7 @@ impl Meet {
     /// Step 1-3, falling back to the last set read within [`CACHE_MAX_AGE`].
     async fn read(&mut self) {
         let (events, answered) = fetch(&self.relays).await;
+        self.reads.read(Instant::now(), answered > 0);
         self.relays_answered = answered;
         if answered > 0 {
             let ranked = rank(&events, unix_now(), self.own.as_deref());
@@ -595,6 +657,82 @@ mod tests {
         let keys = nostr_sdk::Keys::generate();
         use nostr_sdk::ToBech32;
         assert_eq!(npub(&keys.public_key().to_bytes()), keys.public_key().to_bech32().unwrap());
+    }
+
+    #[test]
+    fn reads_on_start_and_first_loss_then_backs_off() {
+        let t0 = Instant::now();
+        let mut g = ReadGate::default();
+        assert!(g.due(0, t0), "start");
+        g.read(t0, true);
+        assert!(!g.due(0, t0 + CHECK_EVERY), "nothing links: no read every tick");
+        assert!(!g.due(0, t0 + READ_BACKOFF_MIN - Duration::from_secs(1)));
+        let t1 = t0 + READ_BACKOFF_MIN;
+        assert!(g.due(0, t1));
+        g.read(t1, true);
+        assert!(!g.due(0, t1 + READ_BACKOFF_MIN), "backoff doubled");
+        assert!(g.due(0, t1 + READ_BACKOFF_MIN * 2));
+        let mut t = t1;
+        for _ in 0..10 {
+            t += READ_BACKOFF_MAX;
+            assert!(g.due(0, t));
+            g.read(t, true);
+        }
+        assert!(g.due(0, t + READ_BACKOFF_MAX), "capped at the max");
+        // Links come up: never a read while up; the first loss reads at once.
+        g.links(2);
+        assert!(!g.due(2, t + READ_BACKOFF_MAX * 5));
+        let lost = t + Duration::from_secs(1);
+        assert!(g.due(0, lost), "first loss of every link");
+        g.read(lost, true);
+        assert!(!g.due(0, lost + CHECK_EVERY));
+        assert!(g.due(0, lost + READ_BACKOFF_MIN), "backoff reset by the links");
+        // Ten minutes of 5 s ticks with nothing linking: at most 2 reads.
+        let mut g = ReadGate::default();
+        let mut reads = 0;
+        for i in 0..120u32 {
+            let now = t0 + CHECK_EVERY * i;
+            if g.due(0, now) {
+                g.read(now, true);
+                reads += 1;
+            }
+        }
+        assert!(reads <= 2, "{reads}");
+    }
+
+    #[test]
+    fn a_read_no_relay_answered_is_retried_after_a_minute() {
+        let t0 = Instant::now();
+        let mut g = ReadGate::default();
+        g.read(t0, false);
+        assert!(!g.due(0, t0 + CHECK_EVERY));
+        assert!(g.due(0, t0 + READ_RETRY_FAILED));
+    }
+
+    #[tokio::test]
+    async fn stop_does_not_wait_for_a_check() {
+        let dir = std::env::temp_dir().join(format!("amber-meet-stop-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sock = dir.join("ctl.sock");
+        // A control socket that accepts and never answers: every check hangs
+        // until its 6 s timeout.
+        let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+        let hold = tokio::spawn(async move {
+            let mut held = Vec::new();
+            while let Ok((s, _)) = listener.accept().await {
+                held.push(s);
+            }
+        });
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let meet = Meet::new(sock.clone(), "", SharedStatus::default());
+        let run = tokio::spawn(meet.run(rx));
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let t = Instant::now();
+        tx.send(()).unwrap();
+        run.await.unwrap();
+        assert!(t.elapsed() < Duration::from_secs(1), "{:?}", t.elapsed());
+        hold.abort();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

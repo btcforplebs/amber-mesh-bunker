@@ -82,9 +82,11 @@ client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──�
   (at most 6 tries, 5 s each; a miss is skipped for 10 min). Every app using
   [meet/1](https://github.com/btcforplebs/fips-signer-kit/blob/main/docs/MEET.md)
   ranks the same way, so a client and this bunker land on the same node.
-  It reads again when every link is lost; a lost link is replaced from the
-  current ranking. With no relay answering it uses the last read for up to
-  24 h. The rule is tested against fips-signer-kit's `vectors/meet.json`
+  It reads the relays again on the first loss of every link; while nothing
+  links it re-dials from the ranking it has and reads again only after
+  10 min, doubling to 60 min (a read is about 1 MB). A lost link is replaced
+  from the current ranking. With no relay answering it retries after 1 min
+  and uses the last read for up to 24 h. The rule is tested against fips-signer-kit's `vectors/meet.json`
   (`tools/fips/tests/vectors/meet.json`).
 - **Keep-alive.** Link heartbeat every 10 s (carrier NAT can drop a quiet
   UDP mapping after 30 s), session idle 900 s, the same as the iOS FIPS
@@ -133,7 +135,7 @@ cd tools/fips
 cargo test
 ./build.sh arm64-v8a      # no argument: every ABI
 shasum -a 256 ../../app/src/fips/jniLibs/arm64-v8a/libamber_fips.so
-# c5c04ff4b6f9263bdf28eec52e165ccf5156acfdb0c0a8a85b82a2abf86d0fac
+# a351dc26a70c9f21505cfd82990290f72058a610b203b027670b621850498420
 ```
 
 The build uses `--locked` and remaps local paths, and two clean builds gave
