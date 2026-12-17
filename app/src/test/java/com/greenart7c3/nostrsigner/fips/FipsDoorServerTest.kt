@@ -4,6 +4,7 @@ import com.greenart7c3.nostrsigner.common.relays.LocalRelayServer
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.utils.TimeUtils
 import java.io.ByteArrayOutputStream
@@ -13,6 +14,7 @@ import java.net.InetAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -37,6 +39,7 @@ class FipsDoorServerTest {
         logger = SilentLogger,
         policy = FipsDoorPolicy(signerKeys = { setOf(signer) }, doorPairedSenders = { setOf(client.pubKey.toHexKey()) }),
         approvedSenders = { setOf(client.pubKey.toHexKey()) },
+        innerPath = INNER_PATH,
     )
     private val sockets = mutableListOf<Socket>()
 
@@ -51,16 +54,27 @@ class FipsDoorServerTest {
         door.stop()
     }
 
-    private fun meshClient(): Socket {
-        val socket = Socket(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)), door.meshPort)
-        socket.soTimeout = 3_000
-        sockets += socket
-        val head = "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
-        socket.getOutputStream().write(head.toByteArray())
+    private fun meshClient(): Socket = upgraded(door.meshPort, "/")
+
+    private fun open(port: Int): Socket = Socket(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)), port).also {
+        it.soTimeout = 3_000
+        sockets += it
+    }
+
+    private fun Socket.upgradeResponse(path: String): String {
+        val head = "GET $path HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        getOutputStream().write(head.toByteArray())
         val bytes = ByteArrayOutputStream()
-        while (!bytes.toString(Charsets.UTF_8).endsWith("\r\n\r\n")) bytes.write(socket.getInputStream().read())
-        assertTrue(bytes.toString(Charsets.UTF_8).startsWith("HTTP/1.1 101"))
-        return socket
+        while (!bytes.toString(Charsets.UTF_8).endsWith("\r\n\r\n")) {
+            val read = getInputStream().read()
+            if (read < 0) break
+            bytes.write(read)
+        }
+        return bytes.toString(Charsets.UTF_8)
+    }
+
+    private fun upgraded(port: Int, path: String): Socket = open(port).also {
+        assertTrue(it.upgradeResponse(path).startsWith("HTTP/1.1 101"))
     }
 
     private fun Socket.sendText(text: String) {
@@ -139,5 +153,31 @@ class FipsDoorServerTest {
         }
         assertFalse(original.isCut())
         assertTrue(replays.first().isCut())
+    }
+
+    @Test
+    fun theInnerSideTurnsAwayAnyoneWithoutTheDoorToken() {
+        assertTrue(open(door.innerPort).upgradeResponse("/").startsWith("HTTP/1.1 404"))
+        assertTrue(open(door.innerPort).upgradeResponse("/wrong").startsWith("HTTP/1.1 404"))
+        assertFalse(upgraded(door.innerPort, INNER_PATH).isCut())
+    }
+
+    @Test
+    fun localAppsHoldingInnerConnectionsCannotCutOffAmbersOwnLink() {
+        val amber = upgraded(door.innerPort, INNER_PATH)
+        repeat(3 * FipsDoorServer.MAX_INNER_WAITING) { open(door.innerPort) }
+        repeat(FipsDoorServer.MAX_INNER) { open(door.innerPort).upgradeResponse("/") }
+        assertFalse(amber.isCut())
+        assertFalse(upgraded(door.innerPort, INNER_PATH).isCut())
+    }
+
+    @Test
+    fun theDoorUrlKeepsItsTokenPathWhenNormalized() {
+        val url = RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:7788$INNER_PATH")
+        assertEquals(INNER_PATH, java.net.URI(url!!.url).rawPath)
+    }
+
+    private companion object {
+        const val INNER_PATH = "/0123456789abcdef0123456789abcdef"
     }
 }

@@ -14,6 +14,7 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -23,6 +24,7 @@ class FipsDoorServer(
     private val logger: LocalRelayServer.Logger,
     private val policy: FipsDoorPolicy,
     private val approvedSenders: () -> Set<String>,
+    private val innerPath: String,
     private val nowMs: () -> Long = System::currentTimeMillis,
     private val tagThread: () -> Unit = {},
 ) {
@@ -120,11 +122,28 @@ class FipsDoorServer(
         if (!running) return false
         val sameSide = connections.values.filter { it.side == connection.side }
         val admitted = when (connection.side) {
-            FipsDoorSide.INNER -> sameSide.size < MAX_INNER
+            FipsDoorSide.INNER -> makeRoomForInnerConnectionAwaitingItsHandshake(sameSide)
             FipsDoorSide.MESH -> makeRoomForUnprovenMeshConnection(sameSide)
         }
         if (admitted) connections[connection.id] = connection else logger.d("FIPS door full on the ${connection.side} side; refused one")
         admitted
+    }
+
+    private fun makeRoomForInnerConnectionAwaitingItsHandshake(inner: List<DoorConnection>): Boolean {
+        val waiting = inner.filter { !it.holdsDoorToken }.sortedBy { it.openedAtMs }
+        waiting.take(maxOf(0, waiting.size - (MAX_INNER_WAITING - 1))).forEach(::drop)
+        return true
+    }
+
+    private fun seatInnerConnectionHoldingTheDoorToken(connection: DoorConnection) = synchronized(admitLock) {
+        val seated = connections.values.filter { it.side == FipsDoorSide.INNER && it.holdsDoorToken }.sortedBy { it.openedAtMs }
+        seated.take(maxOf(0, seated.size - (MAX_INNER - 1))).forEach(::drop)
+        connection.holdsDoorToken = true
+    }
+
+    private fun drop(connection: DoorConnection) {
+        connection.close()
+        connections.remove(connection.id)
     }
 
     private fun makeRoomForUnprovenMeshConnection(mesh: List<DoorConnection>): Boolean {
@@ -143,10 +162,7 @@ class FipsDoorServer(
         val sameSender = connections.values
             .filter { it.side == FipsDoorSide.MESH && it.provenSender == sender && it.id != connection.id }
             .sortedBy { it.provenAtMs }
-        sameSender.take(maxOf(0, sameSender.size - (MAX_PROVEN_PER_SENDER - 1))).forEach {
-            it.close()
-            connections.remove(it.id)
-        }
+        sameSender.take(maxOf(0, sameSender.size - (MAX_PROVEN_PER_SENDER - 1))).forEach(::drop)
         connection.provenAtMs = nowMs()
         connection.provenSender = sender
     }
@@ -184,6 +200,9 @@ class FipsDoorServer(
         @Volatile
         var provenSender: String? = null
 
+        @Volatile
+        var holdsDoorToken: Boolean = false
+
         val proven: Boolean get() = provenSender != null
 
         @Volatile
@@ -205,9 +224,11 @@ class FipsDoorServer(
         fun serve() {
             try {
                 runCatching { socket.tcpNoDelay = true }
+                socket.soTimeout = HANDSHAKE_TIMEOUT_MS
                 val input = socket.getInputStream().buffered()
                 output = BufferedOutputStream(socket.getOutputStream(), OUTPUT_BUFFER_BYTES)
                 if (!handshake(input)) return
+                socket.soTimeout = 0
                 while (!closed) {
                     val text = LocalRelayWire.nextTextMessageUntilClose(
                         input = input,
@@ -259,10 +280,7 @@ class FipsDoorServer(
         }
 
         private fun handshake(input: java.io.InputStream): Boolean = when (val result = LocalRelayWire.processHandshake(input)) {
-            is LocalRelayHandshakeResult.Accepted -> {
-                sendRaw(result.response)
-                true
-            }
+            is LocalRelayHandshakeResult.Accepted -> acceptHandshake(result)
 
             is LocalRelayHandshakeResult.RespondAndClose -> {
                 sendRaw(result.response)
@@ -270,6 +288,18 @@ class FipsDoorServer(
             }
 
             LocalRelayHandshakeResult.Closed -> false
+        }
+
+        private fun acceptHandshake(result: LocalRelayHandshakeResult.Accepted): Boolean {
+            if (side == FipsDoorSide.INNER) {
+                if (!MessageDigest.isEqual(result.path.toByteArray(), innerPath.toByteArray())) {
+                    sendRaw(NOT_FOUND)
+                    return false
+                }
+                seatInnerConnectionHoldingTheDoorToken(this)
+            }
+            sendRaw(result.response)
+            return true
         }
 
         private fun sendRaw(text: String) = synchronized(writeLock) {
@@ -291,6 +321,9 @@ class FipsDoorServer(
 
     companion object {
         const val MAX_INNER = 8
+        const val MAX_INNER_WAITING = 16
+        const val HANDSHAKE_TIMEOUT_MS = 5_000
+        private const val NOT_FOUND = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         const val MAX_MESH = 32
         const val MAX_UNPROVEN = 8
         const val MAX_PROVEN_PER_SENDER = 2

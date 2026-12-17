@@ -58,11 +58,12 @@ class FipsBunker(
             logger = logger,
             policy = FipsDoorPolicy(::signerKeys, doorPairedSenders::get),
             approvedSenders = pairedSenders::get,
+            innerPath = doorRelayUrl()?.let { java.net.URI(it.url).rawPath } ?: "/${keys.doorToken}",
             tagThread = { if (TrafficStats.getThreadStatsTag() == -1) TrafficStats.setThreadStatsTag(DOOR_SOCKET_STATS_TAG) },
         )
     }
 
-    fun doorRelayUrl(): NormalizedRelayUrl? = RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:$innerPort/")
+    fun doorRelayUrl(): NormalizedRelayUrl? = RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:$innerPort/${keys.doorToken}")
 
     fun isFipsConnection(relays: List<NormalizedRelayUrl>): Boolean {
         val door = doorRelayUrl() ?: return false
@@ -214,7 +215,7 @@ class FipsBunker(
 
     companion object {
         fun isDoorRelay(relay: NormalizedRelayUrl): Boolean = listOf(DOOR_PORT, DEBUG_DOOR_PORT, BENCHMARK_DOOR_PORT).any { port ->
-            RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:$port/") == relay
+            relay.url.startsWith("ws://127.0.0.1:$port/")
         }
 
         const val TAG = "FipsBunker"

@@ -6,6 +6,7 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
 import java.security.KeyStore
+import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -19,6 +20,11 @@ class FipsNodeKeyStore(context: Context) {
         set(value) {
             prefs.edit { putBoolean(ENABLED, value) }
         }
+
+    val doorToken: String
+        get() = prefs.getString(DOOR_TOKEN, null) ?: newDoorToken().also { token -> prefs.edit { putString(DOOR_TOKEN, token) } }
+
+    private fun newDoorToken(): String = ByteArray(DOOR_TOKEN_BYTES).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
 
     fun loadOrCreate(generate: () -> String?): String? {
         load()?.let { return it }
@@ -76,6 +82,8 @@ class FipsNodeKeyStore(context: Context) {
         const val PREFS = "fips_bunker"
         const val ENABLED = "enabled"
         const val NODE_KEY = "node_key"
+        const val DOOR_TOKEN = "door_token"
+        const val DOOR_TOKEN_BYTES = 16
         const val ALIAS = "AMBER_FIPS_NODE_KEY"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

@@ -19,8 +19,6 @@ NDK_VERSION="28.2.13676358"
 MIN_SDK=26
 OUT="$ROOT/app/src/fips/jniLibs"
 
-# The engine crate is also a cdylib, so cargo-ndk copies its own library too;
-# only libamber_fips.so (which links the engine in) ships.
 # Rust target -> jniLibs ABI. Must match splits.abi in app/build.gradle.kts.
 TARGETS=(
     "aarch64-linux-android:arm64-v8a"
@@ -70,7 +68,6 @@ for entry in "${TARGETS[@]}"; do
     echo "==> Android $abi ($target)"
     rustup target list --installed | grep -qx "$target" || rustup target add "$target"
     cargo ndk -t "$target" --platform "$MIN_SDK" -o "$OUT" build --release --locked
-    rm -f "$OUT/$abi"/libnvfips*.so
     check_symbols "$OUT/$abi/libamber_fips.so"
 done
 

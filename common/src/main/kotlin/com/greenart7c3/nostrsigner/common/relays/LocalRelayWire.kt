@@ -25,7 +25,7 @@ class LocalRelayFrame(
 )
 
 sealed interface LocalRelayHandshakeResult {
-    data class Accepted(val response: String) : LocalRelayHandshakeResult
+    data class Accepted(val response: String, val path: String = "/") : LocalRelayHandshakeResult
 
     data class RespondAndClose(val response: String) : LocalRelayHandshakeResult
 
@@ -86,6 +86,7 @@ object LocalRelayWire {
                 "Access-Control-Allow-Origin: *\r\n" +
                 "Access-Control-Allow-Private-Network: true\r\n" +
                 "\r\n",
+            path = request[1],
         )
     }
 

@@ -4,9 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
-# JNI wrapper around the FIPS mesh engine of Nostr Vault (fips-v2-android,
-# lib nvfips) for Amber's FIPS bunker: a userspace FIPS node with its own node
-# key, Nostr off, that shares one loopback port (the bunker door) on the mesh.
+# JNI bridge for Amber's FIPS bunker: upstream FIPS (crates.io fips-mesh, the
+# jmcorgan/fips v0.5.4 release) in Amber's process with an app-owned TUN, and
+# a userspace TCP stack (src/vendor/stack.rs, MIT, from Nostr Vault) that
+# shares one loopback port (the bunker door) on mesh port 80.
 [lib]
 name = "amber_fips"
 crate-type = ["cdylib"]
@@ -14,13 +15,25 @@ crate-type = ["cdylib"]
 [workspace]
 
 [dependencies]
-# Pinned commit of btcforplebs/nostr-vault master (2026-12-17). Never a branch.
-fips-v2-android = { git = "https://github.com/btcforplebs/nostr-vault", rev = "6a0a5710fa0885bc99c972cf65cc4632f8381ae6" }
+# Upstream FIPS release v0.5.4 (https://github.com/jmcorgan/fips/releases/tag/v0.5.4),
+# published on crates.io as fips-mesh; the library is `fips`. Exact version;
+# Cargo.lock pins its checksum.
+fips = { package = "fips-mesh", version = "=0.5.4" }
+smoltcp = { version = "0.13.1", default-features = false, features = ["std", "medium-ip", "proto-ipv6", "socket-tcp"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+anyhow = "1"
+socket2 = "0.6"
+getrandom = "0.3"
 jni = "0.21"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+serde_yaml = "0.9"
 tracing = "0.1"
 zeroize = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+tracing-android = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [profile.release]
 lto = "thin"
