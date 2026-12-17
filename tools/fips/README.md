@@ -92,7 +92,7 @@ target`) on macOS (arm64) gave the same file:
 
 | ABI | sha256 |
 | --- | --- |
-| arm64-v8a | `a351dc26a70c9f21505cfd82990290f72058a610b203b027670b621850498420` |
+| arm64-v8a | `ba1661c27a220668e80ff3f6270f845ce56752713d78b5245a49ec2d0621a7a2` |
 
 Only `arm64-v8a` is committed. On other ABIs the FIPS option is hidden until
 `build.sh` is run for them.

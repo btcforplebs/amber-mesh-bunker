@@ -1237,4 +1237,9 @@ Qué puedes hacer:
     <string name="fips_bunker_over_mesh">Por la malla FIPS (sin relés)</string>
     <string name="fips_bunker_over_mesh_sub">Los clientes llegan a este bunker por la malla FIPS, no a través de relés. El enlace lleva el npub del nodo de este dispositivo, no tu clave.</string>
     <string name="fips_bunker_not_running">El nodo FIPS no está en marcha</string>
+    <string name="fips_bunker_meet_searching">Buscando un nodo de encuentro</string>
+    <string name="fips_bunker_meet_none">No se encuentra ningún nodo de encuentro. Se volverá a intentar más tarde.</string>
+    <string name="fips_bunker_meet_link_up">Nodo de encuentro #%1$s %2$s: conectado</string>
+    <string name="fips_bunker_meet_link_up_rtt">Nodo de encuentro #%1$s %2$s: conectado, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Nodo de encuentro #%1$s %2$s: desconectado</string>
 </resources>

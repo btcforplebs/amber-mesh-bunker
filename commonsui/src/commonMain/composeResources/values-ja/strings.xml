@@ -1259,4 +1259,9 @@ Android 向け Nostr アプリをすべて見つけるには</string>
     <string name="fips_bunker_over_mesh">FIPS メッシュ経由（リレーなし）</string>
     <string name="fips_bunker_over_mesh_sub">クライアントはリレーではなく FIPS メッシュ経由でこのバンカーに接続します。リンクに含まれるのはこの端末のノード npub で、あなたの鍵ではありません。</string>
     <string name="fips_bunker_not_running">FIPS ノードが動作していません</string>
+    <string name="fips_bunker_meet_searching">待ち合わせノードを探しています</string>
+    <string name="fips_bunker_meet_none">待ち合わせノードが見つかりません。後で再試行します。</string>
+    <string name="fips_bunker_meet_link_up">待ち合わせノード #%1$s %2$s: 接続中</string>
+    <string name="fips_bunker_meet_link_up_rtt">待ち合わせノード #%1$s %2$s: 接続中、%3$s ms</string>
+    <string name="fips_bunker_meet_link_down">待ち合わせノード #%1$s %2$s: 切断</string>
 </resources>

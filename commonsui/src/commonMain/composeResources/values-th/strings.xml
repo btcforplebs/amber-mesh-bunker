@@ -1259,4 +1259,9 @@
     <string name="fips_bunker_over_mesh">ผ่านเครือข่าย FIPS (ไม่ใช้รีเลย์)</string>
     <string name="fips_bunker_over_mesh_sub">ไคลเอนต์เข้าถึงบังเกอร์นี้ผ่านเครือข่าย FIPS ไม่ใช่ผ่านรีเลย์ ลิงก์มี npub ของโหนดในอุปกรณ์นี้ ไม่ใช่คีย์ของคุณ</string>
     <string name="fips_bunker_not_running">โหนด FIPS ไม่ได้ทำงานอยู่</string>
+    <string name="fips_bunker_meet_searching">กำลังค้นหาโหนดนัดพบ</string>
+    <string name="fips_bunker_meet_none">ไม่พบโหนดนัดพบ จะลองใหม่ภายหลัง</string>
+    <string name="fips_bunker_meet_link_up">โหนดนัดพบ #%1$s %2$s: เชื่อมต่อแล้ว</string>
+    <string name="fips_bunker_meet_link_up_rtt">โหนดนัดพบ #%1$s %2$s: เชื่อมต่อแล้ว, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">โหนดนัดพบ #%1$s %2$s: ขาดการเชื่อมต่อ</string>
 </resources>

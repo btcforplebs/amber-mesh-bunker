@@ -1252,4 +1252,9 @@
     <string name="fips_bunker_over_mesh">通过 FIPS 网状网络（无中继）</string>
     <string name="fips_bunker_over_mesh_sub">客户端通过 FIPS 网状网络而不是中继连接此地堡。链接中是本设备的节点 npub，而不是你的密钥。</string>
     <string name="fips_bunker_not_running">FIPS 节点未运行</string>
+    <string name="fips_bunker_meet_searching">正在寻找会合节点</string>
+    <string name="fips_bunker_meet_none">找不到会合节点，稍后重试。</string>
+    <string name="fips_bunker_meet_link_up">会合节点 #%1$s %2$s：已连接</string>
+    <string name="fips_bunker_meet_link_up_rtt">会合节点 #%1$s %2$s：已连接，%3$s ms</string>
+    <string name="fips_bunker_meet_link_down">会合节点 #%1$s %2$s：已断开</string>
 </resources>
