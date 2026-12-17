@@ -61,6 +61,12 @@ fun fipsBunkerUri(
     return "bunker://$signerPubKey?fips=$nodeNpub&fips_port=$FIPS_DOOR_MESH_PORT$address&secret=$secret"
 }
 
+private val FIPS_DOOR_TOKEN_IN_URL = Regex("(ws://127\\.0\\.0\\.1:\\d{1,5})/[0-9a-f]{32}")
+
+const val REDACTED_DOOR_TOKEN = "<door-token>"
+
+fun redactFipsDoorToken(text: String): String = if ("ws://127.0.0.1:" in text) FIPS_DOOR_TOKEN_IN_URL.replace(text, "$1/$REDACTED_DOOR_TOKEN") else text
+
 private const val NPUB_LENGTH = 63
 private const val BECH32_CHARS = "023456789acdefghjklmnpqrstuvwxyz"
 
