@@ -29,6 +29,7 @@ data class FipsBunkerState(
     val running: Boolean = false,
     val nodeNpub: String? = null,
     val problem: FipsBunkerProblem? = null,
+    val meet: FipsMeetStatus? = null,
 )
 
 class FipsBunker(
@@ -126,8 +127,8 @@ class FipsBunker(
             logger.e("FIPS node did not start (start=$started share=$shared)")
             return failAndStop(FipsBunkerProblem.NODE_FAILED)
         }
-        logger.i("FIPS bunker on: node ${status.npub.take(NPUB_LOG_CHARS)}…, Nostr off")
-        mutableState.value = FipsBunkerState(enabled = true, running = true, nodeNpub = status.npub)
+        logger.i("FIPS bunker on: node ${status.npub.take(NPUB_LOG_CHARS)}…, meeting nodes from meet/1")
+        mutableState.value = FipsBunkerState(enabled = true, running = true, nodeNpub = status.npub, meet = status.meet)
         watchNode()
     }
 
@@ -143,6 +144,7 @@ class FipsBunker(
 
     private fun checkNode() {
         val status = parseFipsNodeStatus(FipsNative.statusJson())
+        if (status.running) mutableState.value = mutableState.value.copy(meet = status.meet)
         when {
             !status.running -> {
                 logger.e("FIPS node stopped on its own")
@@ -229,7 +231,7 @@ class FipsBunker(
         const val BENCHMARK_DOOR_PORT = 7789
         const val TEST_ADDRESS_FILE = "fips_test_udp"
         private const val REFRESH_MS = 3_000L
-        private const val WATCH_INTERVAL_MS = 15_000L
+        private const val WATCH_INTERVAL_MS = 5_000L
         private const val NPUB_LOG_CHARS = 12
         private const val DOOR_SOCKET_STATS_TAG = 0x0002
     }

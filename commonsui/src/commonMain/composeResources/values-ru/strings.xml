@@ -1238,4 +1238,9 @@
     <string name="fips_bunker_over_mesh">Через сеть FIPS (без релеев)</string>
     <string name="fips_bunker_over_mesh_sub">Клиенты подключаются к этому бункеру через сеть FIPS, а не через релеи. Ссылка содержит npub узла этого устройства, а не ваш ключ.</string>
     <string name="fips_bunker_not_running">Узел FIPS не запущен</string>
+    <string name="fips_bunker_meet_searching">Поиск узла встречи</string>
+    <string name="fips_bunker_meet_none">Узел встречи не найден. Повторим попытку позже.</string>
+    <string name="fips_bunker_meet_link_up">Узел встречи №%1$s %2$s: подключён</string>
+    <string name="fips_bunker_meet_link_up_rtt">Узел встречи №%1$s %2$s: подключён, %3$s мс</string>
+    <string name="fips_bunker_meet_link_down">Узел встречи №%1$s %2$s: отключён</string>
 </resources>

@@ -1236,4 +1236,9 @@ Was du tun kannst:
     <string name="fips_bunker_over_mesh">Über das FIPS-Mesh (ohne Relays)</string>
     <string name="fips_bunker_over_mesh_sub">Clients erreichen diesen Bunker über das FIPS-Mesh statt über Relays. Der Link enthält die Knoten-npub dieses Geräts, nicht deinen Schlüssel.</string>
     <string name="fips_bunker_not_running">Der FIPS-Knoten läuft nicht</string>
+    <string name="fips_bunker_meet_searching">Suche einen Treffpunkt-Knoten</string>
+    <string name="fips_bunker_meet_none">Kein Treffpunkt-Knoten gefunden. Neuer Versuch später.</string>
+    <string name="fips_bunker_meet_link_up">Treffpunkt-Knoten #%1$s %2$s: verbunden</string>
+    <string name="fips_bunker_meet_link_up_rtt">Treffpunkt-Knoten #%1$s %2$s: verbunden, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Treffpunkt-Knoten #%1$s %2$s: getrennt</string>
 </resources>

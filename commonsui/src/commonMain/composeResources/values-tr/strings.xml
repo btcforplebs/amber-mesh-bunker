@@ -1236,4 +1236,9 @@ Yapabilecekleriniz:
     <string name="fips_bunker_over_mesh">FIPS ağı üzerinden (rölesiz)</string>
     <string name="fips_bunker_over_mesh_sub">İstemciler bu sığınağa röleler yerine FIPS ağı üzerinden ulaşır. Bağlantı senin anahtarını değil, bu cihazın düğüm npub'ını taşır.</string>
     <string name="fips_bunker_not_running">FIPS düğümü çalışmıyor</string>
+    <string name="fips_bunker_meet_searching">Buluşma düğümü aranıyor</string>
+    <string name="fips_bunker_meet_none">Buluşma düğümü bulunamadı. Daha sonra yeniden denenecek.</string>
+    <string name="fips_bunker_meet_link_up">Buluşma düğümü #%1$s %2$s: bağlı</string>
+    <string name="fips_bunker_meet_link_up_rtt">Buluşma düğümü #%1$s %2$s: bağlı, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Buluşma düğümü #%1$s %2$s: bağlantı yok</string>
 </resources>

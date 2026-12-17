@@ -1235,4 +1235,9 @@ Yang dapat Anda lakukan:
     <string name="fips_bunker_over_mesh">Lewat mesh FIPS (tanpa relay)</string>
     <string name="fips_bunker_over_mesh_sub">Klien menjangkau bunker ini lewat mesh FIPS, bukan lewat relay. Tautan memuat npub node perangkat ini, bukan kunci Anda.</string>
     <string name="fips_bunker_not_running">Node FIPS tidak berjalan</string>
+    <string name="fips_bunker_meet_searching">Mencari node pertemuan</string>
+    <string name="fips_bunker_meet_none">Node pertemuan tidak ditemukan. Akan dicoba lagi nanti.</string>
+    <string name="fips_bunker_meet_link_up">Node pertemuan #%1$s %2$s: terhubung</string>
+    <string name="fips_bunker_meet_link_up_rtt">Node pertemuan #%1$s %2$s: terhubung, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Node pertemuan #%1$s %2$s: terputus</string>
 </resources>

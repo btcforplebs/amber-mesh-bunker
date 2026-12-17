@@ -50,6 +50,10 @@ pub const CACHE_MAX_AGE: Duration = Duration::from_secs(24 * 3600);
 /// to [`READ_BACKOFF_MAX`]. One read is about 1 MB of adverts.
 pub const READ_BACKOFF_MIN: Duration = Duration::from_secs(600);
 pub const READ_BACKOFF_MAX: Duration = Duration::from_secs(3600);
+/// Reads are never closer than this, even when links keep coming up and
+/// dropping (a node that accepts a link and drops it again must not make the
+/// phone download the advert set every few ticks).
+pub const READ_MIN_GAP: Duration = Duration::from_secs(60);
 /// After a read no relay answered (costs next to nothing): try again after.
 pub const READ_RETRY_FAILED: Duration = Duration::from_secs(60);
 /// How often the links are checked.
@@ -366,7 +370,8 @@ pub struct Meet {
 }
 
 /// When `meet/1` reads the relays again (MEET.md step 5): on start, on the
-/// first loss of every link, and otherwise, while nothing links, only after
+/// first loss of every link (no sooner than [`READ_MIN_GAP`] after the last
+/// read), and otherwise, while nothing links, only after
 /// a backoff that starts at [`READ_BACKOFF_MIN`] and doubles to
 /// [`READ_BACKOFF_MAX`]. Between reads the walk re-dials from the ranking it
 /// already has.
@@ -390,7 +395,7 @@ impl ReadGate {
         }
         match self.last {
             None => true,
-            Some(_) if self.had_links => true,
+            Some((at, _)) if self.had_links => now.duration_since(at) >= READ_MIN_GAP,
             Some((at, false)) => now.duration_since(at) >= READ_RETRY_FAILED,
             Some((at, true)) => now.duration_since(at) >= self.backoff,
         }
@@ -682,7 +687,7 @@ mod tests {
         // Links come up: never a read while up; the first loss reads at once.
         g.links(2);
         assert!(!g.due(2, t + READ_BACKOFF_MAX * 5));
-        let lost = t + Duration::from_secs(1);
+        let lost = t + READ_MIN_GAP;
         assert!(g.due(0, lost), "first loss of every link");
         g.read(lost, true);
         assert!(!g.due(0, lost + CHECK_EVERY));
@@ -698,6 +703,31 @@ mod tests {
             }
         }
         assert!(reads <= 2, "{reads}");
+    }
+
+    #[test]
+    fn a_flapping_link_reads_at_most_once_a_minute() {
+        let t0 = Instant::now();
+        let mut g = ReadGate::default();
+        g.read(t0, true);
+        let mut reads = 0;
+        // Ten minutes: up on one tick, gone on the next.
+        for i in 1..=120u32 {
+            let now = t0 + CHECK_EVERY * i;
+            let up = if i % 2 == 0 { 1 } else { 0 };
+            g.links(up);
+            if g.due(up, now) {
+                g.read(now, true);
+                reads += 1;
+            }
+        }
+        assert!((1..=10).contains(&reads), "{reads}");
+        // A first loss soon after a read waits for the gap, then reads.
+        let mut g = ReadGate::default();
+        g.read(t0, true);
+        g.links(2);
+        assert!(!g.due(0, t0 + Duration::from_secs(10)));
+        assert!(g.due(0, t0 + READ_MIN_GAP));
     }
 
     #[test]

@@ -42,6 +42,11 @@ import com.greenart7c3.nostrsigner.commonsui.d_saved
 import com.greenart7c3.nostrsigner.commonsui.default_profile_relays
 import com.greenart7c3.nostrsigner.commonsui.fips_bunker
 import com.greenart7c3.nostrsigner.commonsui.fips_bunker_forget
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_meet_link_down
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_meet_link_up
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_meet_link_up_rtt
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_meet_none
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_meet_searching
 import com.greenart7c3.nostrsigner.commonsui.fips_bunker_problem
 import com.greenart7c3.nostrsigner.commonsui.fips_bunker_running
 import com.greenart7c3.nostrsigner.commonsui.fips_bunker_sub
@@ -49,6 +54,9 @@ import com.greenart7c3.nostrsigner.commonsui.relay_trust_score
 import com.greenart7c3.nostrsigner.commonsui.relay_trust_score_description
 import com.greenart7c3.nostrsigner.commonsui.save
 import com.greenart7c3.nostrsigner.fips.FipsBunkerState
+import com.greenart7c3.nostrsigner.fips.FipsMeetLink
+import com.greenart7c3.nostrsigner.fips.FipsMeetState
+import com.greenart7c3.nostrsigner.fips.FipsMeetStatus
 import com.greenart7c3.nostrsigner.service.TrustScoreService
 import com.greenart7c3.nostrsigner.ui.components.AmberButton
 import com.greenart7c3.nostrsigner.ui.navigation.Route
@@ -265,6 +273,7 @@ private fun FipsBunkerSettings() {
                 onCheckedChange = { enabled -> scope.launch(Dispatchers.IO) { fipsBunker.setEnabled(enabled) } },
             )
         }
+        if (state.running) state.meet?.let { FipsMeetRows(it) }
         if (state.enabled || state.nodeNpub != null) {
             AmberButton(
                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -274,6 +283,40 @@ private fun FipsBunkerSettings() {
         }
     }
 }
+
+@Composable
+private fun FipsMeetRows(meet: FipsMeetStatus) {
+    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+        val summary = when {
+            meet.state == FipsMeetState.NO_MEETING_NODE -> stringResource(Res.string.fips_bunker_meet_none)
+            meet.links.none { it.up } -> stringResource(Res.string.fips_bunker_meet_searching)
+            else -> null
+        }
+        summary?.let { FipsMeetRowText(it) }
+        meet.links.forEach { FipsMeetRowText(fipsMeetLinkText(it)) }
+    }
+}
+
+@Composable
+private fun FipsMeetRowText(text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+}
+
+@Composable
+private fun fipsMeetLinkText(link: FipsMeetLink): String {
+    val rank = link.rank.toString()
+    val node = shortNpub(link.npub)
+    return when {
+        !link.up -> stringResource(Res.string.fips_bunker_meet_link_down, rank, node)
+        link.srttMs != null -> stringResource(Res.string.fips_bunker_meet_link_up_rtt, rank, node, link.srttMs.toString())
+        else -> stringResource(Res.string.fips_bunker_meet_link_up, rank, node)
+    }
+}
+
+private const val SHORT_NPUB_HEAD = 12
+private const val SHORT_NPUB_TAIL = 4
+
+private fun shortNpub(npub: String): String = "${npub.take(SHORT_NPUB_HEAD)}…${npub.takeLast(SHORT_NPUB_TAIL)}"
 
 @Composable
 private fun fipsBunkerStatusText(state: FipsBunkerState): String = when {

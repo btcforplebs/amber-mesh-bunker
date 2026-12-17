@@ -3,9 +3,14 @@ package com.greenart7c3.nostrsigner.fips
 import com.greenart7c3.nostrsigner.common.AmberJson
 import com.greenart7c3.nostrsigner.common.asJsonObjectOrNull
 import com.greenart7c3.nostrsigner.common.stringValueOrNull
+import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 const val FIPS_DOOR_MESH_PORT = 80
@@ -15,6 +20,21 @@ data class FipsNodeStatus(
     val npub: String?,
     val sharing: Boolean = false,
     val capReached: Boolean = false,
+    val meet: FipsMeetStatus? = null,
+)
+
+enum class FipsMeetState { STARTING, SEARCHING, LINKED, NO_MEETING_NODE, OFF }
+
+data class FipsMeetLink(
+    val npub: String,
+    val rank: Int,
+    val up: Boolean,
+    val srttMs: Int?,
+)
+
+data class FipsMeetStatus(
+    val state: FipsMeetState,
+    val links: List<FipsMeetLink>,
 )
 
 data class FipsTestAddress(val host: String, val port: Int) {
@@ -36,7 +56,32 @@ fun parseFipsNodeStatus(raw: String): FipsNodeStatus {
     val npub = node["npub"].stringValueOrNull()?.takeIf(::isNpub)
     val sharing = (node["exported"] as? JsonArray)?.isNotEmpty() == true
     val capReached = (node["cap_reached"] as? JsonPrimitive)?.content == "true"
-    return FipsNodeStatus(running, npub, sharing, capReached)
+    return FipsNodeStatus(running, npub, sharing, capReached, parseFipsMeetStatus(node["meet"]))
+}
+
+private const val MAX_MEET_LINKS = 8
+
+private fun parseFipsMeetStatus(element: JsonElement?): FipsMeetStatus? {
+    val meet = element.asJsonObjectOrNull() ?: return null
+    val state = when (meet["state"].stringValueOrNull()) {
+        "starting" -> FipsMeetState.STARTING
+        "searching" -> FipsMeetState.SEARCHING
+        "linked" -> FipsMeetState.LINKED
+        "no_meeting_node" -> FipsMeetState.NO_MEETING_NODE
+        "off" -> FipsMeetState.OFF
+        else -> return null
+    }
+    val links = (meet["links"] as? JsonArray).orEmpty().take(MAX_MEET_LINKS).mapNotNull(::parseFipsMeetLink)
+    return FipsMeetStatus(state, links)
+}
+
+private fun parseFipsMeetLink(element: JsonElement): FipsMeetLink? {
+    val link = element.asJsonObjectOrNull() ?: return null
+    val npub = link["npub"].stringValueOrNull()?.takeIf(::isNpub) ?: return null
+    val rank = (link["rank"] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: return null
+    val up = (link["up"] as? JsonPrimitive)?.booleanOrNull ?: return null
+    val srtt = (link["srtt_ms"] as? JsonPrimitive)?.doubleOrNull?.takeIf { it.isFinite() && it >= 0 }?.roundToInt()
+    return FipsMeetLink(npub, rank, up, srtt)
 }
 
 fun fipsNodeOptionsJson(testAddress: FipsTestAddress?): String = buildJsonObject {

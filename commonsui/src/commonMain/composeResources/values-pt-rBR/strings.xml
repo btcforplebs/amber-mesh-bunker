@@ -1237,4 +1237,9 @@ O que você pode fazer:
     <string name="fips_bunker_over_mesh">Pela malha FIPS (sem relays)</string>
     <string name="fips_bunker_over_mesh_sub">Os clientes alcançam este bunker pela malha FIPS, não por relays. O link leva o npub do nó deste aparelho, não a sua chave.</string>
     <string name="fips_bunker_not_running">O nó FIPS não está em execução</string>
+    <string name="fips_bunker_meet_searching">Procurando um nó de encontro</string>
+    <string name="fips_bunker_meet_none">Nenhum nó de encontro encontrado. Tentaremos de novo mais tarde.</string>
+    <string name="fips_bunker_meet_link_up">Nó de encontro #%1$s %2$s: conectado</string>
+    <string name="fips_bunker_meet_link_up_rtt">Nó de encontro #%1$s %2$s: conectado, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Nó de encontro #%1$s %2$s: desconectado</string>
 </resources>

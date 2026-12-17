@@ -1259,4 +1259,9 @@ Bạn có thể làm:
     <string name="fips_bunker_over_mesh">Qua mạng lưới FIPS (không dùng relay)</string>
     <string name="fips_bunker_over_mesh_sub">Ứng dụng kết nối tới bunker này qua mạng lưới FIPS, không qua relay. Liên kết chứa npub của nút trên thiết bị này, không phải khóa của bạn.</string>
     <string name="fips_bunker_not_running">Nút FIPS không chạy</string>
+    <string name="fips_bunker_meet_searching">Đang tìm nút gặp nhau</string>
+    <string name="fips_bunker_meet_none">Không tìm thấy nút gặp nhau. Sẽ thử lại sau.</string>
+    <string name="fips_bunker_meet_link_up">Nút gặp nhau #%1$s %2$s: đã kết nối</string>
+    <string name="fips_bunker_meet_link_up_rtt">Nút gặp nhau #%1$s %2$s: đã kết nối, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Nút gặp nhau #%1$s %2$s: mất kết nối</string>
 </resources>

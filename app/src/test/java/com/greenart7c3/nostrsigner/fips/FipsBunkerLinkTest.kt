@@ -51,4 +51,26 @@ class FipsBunkerLinkTest {
         val capped = parseFipsNodeStatus("{\"running\":true,\"npub\":\"$npub\",\"exported\":[],\"cap_reached\":true}")
         assertEquals(FipsNodeStatus(true, npub, sharing = false, capReached = true), capped)
     }
+
+    @Test
+    fun statusCarriesTheMeetingNodeLinks() {
+        val other = "npub1" + "p".repeat(58)
+        val raw = "{\"running\":true,\"npub\":\"$npub\",\"meet\":{\"state\":\"linked\",\"candidates\":33,\"links\":[" +
+            "{\"npub\":\"$npub\",\"rank\":2,\"up\":true,\"srtt_ms\":87.6}," +
+            "{\"npub\":\"$other\",\"rank\":4,\"up\":false}," +
+            "{\"npub\":\"nope\",\"rank\":5,\"up\":true}," +
+            "{\"npub\":\"$other\",\"rank\":0,\"up\":true}]}}"
+        val meet = parseFipsNodeStatus(raw).meet
+        assertEquals(
+            FipsMeetStatus(FipsMeetState.LINKED, listOf(FipsMeetLink(npub, 2, true, 88), FipsMeetLink(other, 4, false, null))),
+            meet,
+        )
+    }
+
+    @Test
+    fun anUnknownMeetStateIsIgnored() {
+        assertNull(parseFipsNodeStatus("{\"running\":true,\"meet\":{\"state\":\"weird\",\"links\":[]}}").meet)
+        assertNull(parseFipsNodeStatus("{\"running\":true}").meet)
+        assertEquals(FipsMeetState.NO_MEETING_NODE, parseFipsNodeStatus("{\"running\":true,\"meet\":{\"state\":\"no_meeting_node\",\"links\":[]}}").meet?.state)
+    }
 }

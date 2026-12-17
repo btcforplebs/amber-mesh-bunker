@@ -82,7 +82,9 @@ client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──�
   (at most 6 tries, 5 s each; a miss is skipped for 10 min). Every app using
   [meet/1](https://github.com/btcforplebs/fips-signer-kit/blob/main/docs/MEET.md)
   ranks the same way, so a client and this bunker land on the same node.
-  It reads the relays again on the first loss of every link; while nothing
+  It reads the relays again on the first loss of every link (never less
+  than 1 min after the last read, so a link that keeps dropping can't make
+  it download again and again); while nothing
   links it re-dials from the ranking it has and reads again only after
   10 min, doubling to 60 min (a read is about 1 MB). A lost link is replaced
   from the current ranking. With no relay answering it retries after 1 min
@@ -95,6 +97,9 @@ client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──�
   the node's control socket, a Unix socket in the app's private
   `no_backup/fips/` directory. The JNI status carries `meet`: state,
   candidate count and the links (npub, rank, up, srtt).
+- **Status in the app.** Relays → FIPS bunker lists the meeting nodes from
+  that link list (rank, short npub, up/down, round trip), refreshed every
+  5 s, or says it is still looking or can't find one.
 - **No network-facing TCP.** Both door ports bind `127.0.0.1`. The inner side
   answers 404 to anyone without the token, so other apps on the phone can't
   use it or hold its slots.
@@ -135,7 +140,7 @@ cd tools/fips
 cargo test
 ./build.sh arm64-v8a      # no argument: every ABI
 shasum -a 256 ../../app/src/fips/jniLibs/arm64-v8a/libamber_fips.so
-# a351dc26a70c9f21505cfd82990290f72058a610b203b027670b621850498420
+# ba1661c27a220668e80ff3f6270f845ce56752713d78b5245a49ec2d0621a7a2
 ```
 
 The build uses `--locked` and remaps local paths, and two clean builds gave
@@ -161,7 +166,10 @@ details.
 - Reaching the node by npub through a meeting node hasn't been tested end
   to end with a client yet; the proofs used a loopback address. The
   emulator did link to 2 public meeting nodes 13 s after start.
-- `meet/1` isn't re-run on a network change yet (next lane).
+- No `meet/1` re-run on a network change: on the emulator, both meeting-node
+  links were heard again 2-3 s after every Wi-Fi/cell switch (5 times each
+  way) without one, so the node's own roaming covers it. A real carrier
+  switch (new public IP) is still to be checked on a phone.
 - The node, the stack and the nsec share Amber's process. The engine API
   never sees the nsec, but a memory-safety bug anywhere in the process could.
   Most of the code is Rust.

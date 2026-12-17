@@ -1237,4 +1237,9 @@ Ce que vous pouvez faire :
     <string name="fips_bunker_over_mesh">Par le maillage FIPS (sans relais)</string>
     <string name="fips_bunker_over_mesh_sub">Les clients joignent ce bunker par le maillage FIPS, pas par des relais. Le lien contient le npub du nœud de cet appareil, pas ta clé.</string>
     <string name="fips_bunker_not_running">Le nœud FIPS ne tourne pas</string>
+    <string name="fips_bunker_meet_searching">Recherche d'un nœud de rencontre</string>
+    <string name="fips_bunker_meet_none">Aucun nœud de rencontre trouvé. Nouvel essai plus tard.</string>
+    <string name="fips_bunker_meet_link_up">Nœud de rencontre n°%1$s %2$s : connecté</string>
+    <string name="fips_bunker_meet_link_up_rtt">Nœud de rencontre n°%1$s %2$s : connecté, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Nœud de rencontre n°%1$s %2$s : déconnecté</string>
 </resources>

@@ -1237,4 +1237,9 @@ Cosa puoi fare:
     <string name="fips_bunker_over_mesh">Tramite la mesh FIPS (senza relay)</string>
     <string name="fips_bunker_over_mesh_sub">I client raggiungono questo bunker tramite la mesh FIPS, non attraverso i relay. Il link contiene l'npub del nodo di questo dispositivo, non la tua chiave.</string>
     <string name="fips_bunker_not_running">Il nodo FIPS non è in esecuzione</string>
+    <string name="fips_bunker_meet_searching">Ricerca di un nodo d'incontro</string>
+    <string name="fips_bunker_meet_none">Nessun nodo d'incontro trovato. Nuovo tentativo più tardi.</string>
+    <string name="fips_bunker_meet_link_up">Nodo d'incontro n. %1$s %2$s: connesso</string>
+    <string name="fips_bunker_meet_link_up_rtt">Nodo d'incontro n. %1$s %2$s: connesso, %3$s ms</string>
+    <string name="fips_bunker_meet_link_down">Nodo d'incontro n. %1$s %2$s: disconnesso</string>
 </resources>
