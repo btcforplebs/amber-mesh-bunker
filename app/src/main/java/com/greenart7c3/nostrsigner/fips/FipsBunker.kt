@@ -16,6 +16,7 @@ import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip19Bech32.bech32.bechToBytes
+import com.vitorpamplona.quartz.utils.TimeUtils
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +33,7 @@ data class FipsBunkerState(
 
 class FipsBunker(
     private val appContext: Context,
-    accountRepository: AccountRepository,
+    private val accountRepository: AccountRepository,
     private val relayClient: RelayClient,
 ) {
     private val keys = FipsNodeKeyStore(appContext)
@@ -50,11 +51,12 @@ class FipsBunker(
     }
 
     private val pairedSenders = CachedSet(REFRESH_MS) { approvedRelaySenders(appContext, accountRepository) }
+    private val doorPairedSenders = CachedSet(REFRESH_MS, ::appsPairedThroughTheDoor)
 
     private val door by lazy {
         FipsDoorServer(
             logger = logger,
-            policy = FipsDoorPolicy(::signerKeys, pairedSenders::get),
+            policy = FipsDoorPolicy(::signerKeys, doorPairedSenders::get),
             approvedSenders = pairedSenders::get,
             tagThread = { if (TrafficStats.getThreadStatsTag() == -1) TrafficStats.setThreadStatsTag(DOOR_SOCKET_STATS_TAG) },
         )
@@ -65,6 +67,15 @@ class FipsBunker(
     fun isFipsConnection(relays: List<NormalizedRelayUrl>): Boolean {
         val door = doorRelayUrl() ?: return false
         return relays.isNotEmpty() && relays.all { it == door }
+    }
+
+    private fun appsPairedThroughTheDoor(): Set<String> = buildSet {
+        val now = TimeUtils.now()
+        SavedAccounts.all(appContext).forEach { account ->
+            accountRepository.getDatabase(account.npub).applicationListDao().getUnexpiredApplicationListItems(now)
+                .filter { isFipsConnection(it.relays) }
+                .forEach { add(it.key) }
+        }
     }
 
     @Synchronized
@@ -111,9 +122,36 @@ class FipsBunker(
         }
         logger.i("FIPS bunker on: node ${status.npub.take(NPUB_LOG_CHARS)}…, Nostr off")
         mutableState.value = FipsBunkerState(enabled = true, running = true, nodeNpub = status.npub)
+        watchNode()
+    }
+
+    private fun watchNode() {
+        val generation = ++watchGeneration
+        Thread({
+            while (generation == watchGeneration) {
+                runCatching { Thread.sleep(WATCH_INTERVAL_MS) }
+                synchronized(this) { if (generation == watchGeneration) checkNode() }
+            }
+        }, "FipsBunker-watch").apply { isDaemon = true }.start()
+    }
+
+    private fun checkNode() {
+        val status = parseFipsNodeStatus(FipsNative.statusJson())
+        when {
+            !status.running -> {
+                logger.e("FIPS node stopped on its own")
+                failAndStop(FipsBunkerProblem.NODE_FAILED)
+            }
+
+            status.capReached || !status.sharing -> {
+                logger.i("FIPS sharing was off (cap reached: ${status.capReached}); sharing the door again")
+                if (FipsNative.share(door.meshPort) != 0) failAndStop(FipsBunkerProblem.NODE_FAILED)
+            }
+        }
     }
 
     private fun stop() {
+        watchGeneration++
         FipsNative.unshare()
         FipsNative.stop()
         door.stop()
@@ -147,6 +185,9 @@ class FipsBunker(
         return runCatching { file.takeIf(File::isFile)?.readText()?.let(FipsTestAddress::parseOrNull) }.getOrNull()
     }
 
+    @Volatile
+    private var watchGeneration = 0L
+
     private val innerPort: Int
         get() = when {
             BuildFlavorChecker.isBenchmarkFlavor() -> BENCHMARK_DOOR_PORT
@@ -172,12 +213,17 @@ class FipsBunker(
     }
 
     companion object {
+        fun isDoorRelay(relay: NormalizedRelayUrl): Boolean = listOf(DOOR_PORT, DEBUG_DOOR_PORT, BENCHMARK_DOOR_PORT).any { port ->
+            RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:$port/") == relay
+        }
+
         const val TAG = "FipsBunker"
         const val DOOR_PORT = 7787
         const val DEBUG_DOOR_PORT = 7788
         const val BENCHMARK_DOOR_PORT = 7789
         const val TEST_ADDRESS_FILE = "fips_test_udp"
         private const val REFRESH_MS = 10_000L
+        private const val WATCH_INTERVAL_MS = 15_000L
         private const val NPUB_LOG_CHARS = 12
         private const val DOOR_SOCKET_STATS_TAG = 0x0002
     }

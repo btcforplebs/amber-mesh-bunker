@@ -3,13 +3,19 @@ package com.greenart7c3.nostrsigner.fips
 import com.greenart7c3.nostrsigner.common.AmberJson
 import com.greenart7c3.nostrsigner.common.asJsonObjectOrNull
 import com.greenart7c3.nostrsigner.common.stringValueOrNull
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 const val FIPS_DOOR_MESH_PORT = 80
 
-data class FipsNodeStatus(val running: Boolean, val npub: String?)
+data class FipsNodeStatus(
+    val running: Boolean,
+    val npub: String?,
+    val sharing: Boolean = false,
+    val capReached: Boolean = false,
+)
 
 data class FipsTestAddress(val host: String, val port: Int) {
     override fun toString(): String = "$host:$port"
@@ -28,7 +34,9 @@ fun parseFipsNodeStatus(raw: String): FipsNodeStatus {
     val node = runCatching { AmberJson.parse(raw).asJsonObjectOrNull() }.getOrNull() ?: return FipsNodeStatus(false, null)
     val running = (node["running"] as? JsonPrimitive)?.content == "true"
     val npub = node["npub"].stringValueOrNull()?.takeIf(::isNpub)
-    return FipsNodeStatus(running, npub)
+    val sharing = (node["exported"] as? JsonArray)?.isNotEmpty() == true
+    val capReached = (node["cap_reached"] as? JsonPrimitive)?.content == "true"
+    return FipsNodeStatus(running, npub, sharing, capReached)
 }
 
 fun fipsNodeOptionsJson(testAddress: FipsTestAddress?): String = buildJsonObject {

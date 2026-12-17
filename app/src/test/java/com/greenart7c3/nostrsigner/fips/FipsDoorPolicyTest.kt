@@ -15,12 +15,23 @@ class FipsDoorPolicyTest {
     private val client = KeyPair()
     private val stranger = KeyPair()
     private val signer = signerKey.pubKey.toHexKey()
+    private var now = TimeUtils.now()
     private val policy = FipsDoorPolicy(
         signerKeys = { setOf(signer) },
-        pairedSenders = { setOf(client.pubKey.toHexKey()) },
+        doorPairedSenders = { setOf(client.pubKey.toHexKey()) },
+        nowSeconds = { now },
     )
 
-    private fun event(from: KeyPair, kind: Int, to: String): Event = NostrSignerInternal(from).signerSync.sign(TimeUtils.now(), kind, arrayOf(arrayOf("p", to)), "x")
+    private fun event(
+        from: KeyPair,
+        kind: Int,
+        to: String,
+        at: Long = now,
+        extraP: String? = null,
+    ): Event {
+        val tags = listOfNotNull(arrayOf("p", to), extraP?.let { arrayOf("p", it) }).toTypedArray()
+        return NostrSignerInternal(from).signerSync.sign(at, kind, tags, "x")
+    }
 
     private fun eventCommand(event: Event) = "[\"EVENT\",${event.toJson()}]"
 
@@ -40,6 +51,41 @@ class FipsDoorPolicyTest {
     fun otherKindsAndOtherRecipientsAreRefused() {
         assertTrue(policy.judgeMeshCommand(eventCommand(event(client, 1, signer))) is FipsDoorVerdict.Refuse)
         assertTrue(policy.judgeMeshCommand(eventCommand(event(client, 24133, stranger.pubKey.toHexKey()))) is FipsDoorVerdict.Refuse)
+    }
+
+    @Test
+    fun aReplayedRequestDoesNotProveASecondConnection() {
+        val request = eventCommand(event(client, 24133, signer))
+        assertEquals(FipsDoorVerdict.Pass(client.pubKey.toHexKey()), policy.judgeMeshCommand(request))
+        assertEquals(FipsDoorVerdict.Pass(null), policy.judgeMeshCommand(request))
+    }
+
+    @Test
+    fun anOldOrFutureRequestDoesNotProveTheConnection() {
+        val window = FipsDoorPolicy.PROOF_WINDOW_SECONDS
+        assertEquals(FipsDoorVerdict.Pass(null), policy.judgeMeshCommand(eventCommand(event(client, 24133, signer, at = now - window - 5))))
+        assertEquals(FipsDoorVerdict.Pass(null), policy.judgeMeshCommand(eventCommand(event(client, 24133, signer, at = now + window + 5))))
+    }
+
+    @Test
+    fun aRequestSeenLongAgoIsForgottenButStillTooOldToProve() {
+        val request = event(client, 24133, signer)
+        assertEquals(FipsDoorVerdict.Pass(client.pubKey.toHexKey()), policy.judgeMeshCommand(eventCommand(request)))
+        now += 10 * FipsDoorPolicy.PROOF_WINDOW_SECONDS
+        assertEquals(FipsDoorVerdict.Pass(null), policy.judgeMeshCommand(eventCommand(request)))
+        assertEquals(FipsDoorVerdict.Pass(client.pubKey.toHexKey()), policy.judgeMeshCommand(eventCommand(event(client, 24133, signer))))
+    }
+
+    @Test
+    fun anAppPairedOverRelaysDoesNotProveAMeshConnection() {
+        val relayOnly = FipsDoorPolicy(signerKeys = { setOf(signer) }, doorPairedSenders = { emptySet() }, nowSeconds = { now })
+        assertEquals(FipsDoorVerdict.Pass(null), relayOnly.judgeMeshCommand(eventCommand(event(client, 24133, signer))))
+    }
+
+    @Test
+    fun aRequestAlsoAddressedToSomeoneElseIsRefused() {
+        val other = stranger.pubKey.toHexKey()
+        assertTrue(policy.judgeMeshCommand(eventCommand(event(stranger, 24133, signer, extraP = other))) is FipsDoorVerdict.Refuse)
     }
 
     @Test

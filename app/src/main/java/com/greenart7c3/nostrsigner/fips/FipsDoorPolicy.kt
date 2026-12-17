@@ -8,6 +8,7 @@ import com.greenart7c3.nostrsigner.common.stringValueOrNull
 import com.greenart7c3.nostrsigner.common.textOf
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
+import kotlin.math.abs
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -19,8 +20,11 @@ sealed interface FipsDoorVerdict {
 
 class FipsDoorPolicy(
     private val signerKeys: () -> Set<String>,
-    private val pairedSenders: () -> Set<String>,
+    private val doorPairedSenders: () -> Set<String>,
+    private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
 ) {
+    private val provingIds = LinkedHashMap<String, Long>()
+
     fun judgeMeshCommand(text: String): FipsDoorVerdict {
         if (text.length > MAX_MESH_MESSAGE_CHARS) return FipsDoorVerdict.Refuse(notice("blocked: message too large"), closeConnection = true)
         val command = runCatching { AmberJson.parse(text).asJsonArrayOrNull() }.getOrNull()
@@ -36,10 +40,37 @@ class FipsDoorPolicy(
     private fun judgeEvent(command: JsonArray): FipsDoorVerdict {
         val node = command.getOrNull(1).asJsonObjectOrNull() ?: return FipsDoorVerdict.Pass(null)
         val event = Event.fromJsonOrNull(node.toString()) ?: return FipsDoorVerdict.Pass(null)
-        val addressed = event.tags.any { it.size > 1 && it[0] == "p" && it[1] in signerKeys() }
-        if (event.kind != NIP46_KIND || !addressed) return FipsDoorVerdict.Refuse(ok(event.id, "blocked"))
-        val proven = event.pubKey.takeIf { it in pairedSenders() && event.verify() }
-        return FipsDoorVerdict.Pass(proven)
+        if (event.kind != NIP46_KIND || !addressedOnlyToSigners(event)) return FipsDoorVerdict.Refuse(ok(event.id, "blocked"))
+        return FipsDoorVerdict.Pass(provenSenderOf(event))
+    }
+
+    private fun addressedOnlyToSigners(event: Event): Boolean {
+        val pTags = event.tags.filter { it.isNotEmpty() && it[0] == "p" }
+        if (pTags.isEmpty()) return false
+        val signers = signerKeys()
+        return pTags.all { it.size > 1 && it[1] in signers }
+    }
+
+    private fun provenSenderOf(event: Event): String? {
+        if (event.pubKey !in doorPairedSenders()) return null
+        val now = nowSeconds()
+        if (abs(now - event.createdAt) > PROOF_WINDOW_SECONDS) return null
+        if (!event.verify()) return null
+        return event.pubKey.takeIf { firstSightingOf(event.id, now) }
+    }
+
+    @Synchronized
+    private fun firstSightingOf(id: String, now: Long): Boolean {
+        val oldest = provingIds.entries.iterator()
+        while (oldest.hasNext()) {
+            val entry = oldest.next()
+            val stillInWindow = entry.value >= now - 2 * PROOF_WINDOW_SECONDS
+            if (stillInWindow && provingIds.size < MAX_REMEMBERED_IDS) break
+            oldest.remove()
+        }
+        if (id in provingIds) return false
+        provingIds[id] = now
+        return true
     }
 
     private fun judgeReq(command: JsonArray): FipsDoorVerdict {
@@ -62,6 +93,8 @@ class FipsDoorPolicy(
 
     companion object {
         const val NIP46_KIND = 24133
-        const val MAX_MESH_MESSAGE_CHARS = 128 * 1024
+        const val MAX_MESH_MESSAGE_CHARS = 64 * 1024
+        const val PROOF_WINDOW_SECONDS = 60L
+        const val MAX_REMEMBERED_IDS = 4096
     }
 }

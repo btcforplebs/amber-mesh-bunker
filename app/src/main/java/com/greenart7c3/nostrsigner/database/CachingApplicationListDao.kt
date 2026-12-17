@@ -17,6 +17,8 @@ class CachingApplicationListDao(
 
     override fun getAllKeys(): List<String> = delegate.getAllKeys()
 
+    override fun getUnexpiredApplicationListItems(now: Long): List<ApplicationListItem> = delegate.getUnexpiredApplicationListItems(now)
+
     override fun getApplicationKeyNames(): List<ApplicationKeyName> = delegate.getApplicationKeyNames()
 
     override suspend fun getAllNotConnectedRaw(): List<ApplicationWithPermissions> = delegate.getAllNotConnectedRaw()

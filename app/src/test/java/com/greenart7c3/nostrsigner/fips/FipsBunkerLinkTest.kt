@@ -43,4 +43,12 @@ class FipsBunkerLinkTest {
         assertEquals(FipsNodeStatus(true, null), parseFipsNodeStatus("{\"running\":true,\"npub\":\"nope\"}"))
         assertEquals(FipsNodeStatus(false, null), parseFipsNodeStatus("garbage"))
     }
+
+    @Test
+    fun statusShowsWhenTheServeCapTurnedSharingOff() {
+        val sharing = parseFipsNodeStatus("{\"running\":true,\"npub\":\"$npub\",\"exported\":[4321],\"cap_reached\":false}")
+        assertEquals(FipsNodeStatus(true, npub, sharing = true, capReached = false), sharing)
+        val capped = parseFipsNodeStatus("{\"running\":true,\"npub\":\"$npub\",\"exported\":[],\"cap_reached\":true}")
+        assertEquals(FipsNodeStatus(true, npub, sharing = false, capReached = true), capped)
+    }
 }

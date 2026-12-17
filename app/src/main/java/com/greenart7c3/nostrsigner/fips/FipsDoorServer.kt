@@ -138,6 +138,19 @@ class FipsDoorServer(
         return mesh.size < MAX_MESH
     }
 
+    private fun proveAs(connection: DoorConnection, sender: String) = synchronized(admitLock) {
+        if (connection.provenSender == sender) return@synchronized
+        val sameSender = connections.values
+            .filter { it.side == FipsDoorSide.MESH && it.provenSender == sender && it.id != connection.id }
+            .sortedBy { it.provenAtMs }
+        sameSender.take(maxOf(0, sameSender.size - (MAX_PROVEN_PER_SENDER - 1))).forEach {
+            it.close()
+            connections.remove(it.id)
+        }
+        connection.provenAtMs = nowMs()
+        connection.provenSender = sender
+    }
+
     private fun startSweeper() {
         Thread({
             while (running) {
@@ -169,8 +182,12 @@ class FipsDoorServer(
         private var output: BufferedOutputStream? = null
 
         @Volatile
-        var proven: Boolean = false
-            private set
+        var provenSender: String? = null
+
+        val proven: Boolean get() = provenSender != null
+
+        @Volatile
+        var provenAtMs: Long = 0
 
         @Volatile
         private var closed = false
@@ -221,7 +238,7 @@ class FipsDoorServer(
                 }
 
                 is FipsDoorVerdict.Pass -> {
-                    if (verdict.provenSender != null) proven = true
+                    verdict.provenSender?.let { proveAs(this, it) }
                     commands.handleCommand(text)
                 }
             }
@@ -276,6 +293,7 @@ class FipsDoorServer(
         const val MAX_INNER = 8
         const val MAX_MESH = 32
         const val MAX_UNPROVEN = 8
+        const val MAX_PROVEN_PER_SENDER = 2
         const val UNPROVEN_LIFETIME_MS = 120_000L
         private const val SWEEP_INTERVAL_MS = 5_000L
         private const val BACKLOG = 16

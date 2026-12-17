@@ -30,6 +30,11 @@ struct BunkerOptions {
     udp_port: u16,
 }
 
+/// The engine reads 0 as "its 1 GiB default", and reaching a total cap turns
+/// sharing off: a stranger pulling 1 GiB would switch the bunker off. The
+/// engine's per-visitor cap (256 MiB per sharing session) still applies.
+const NO_SERVE_CAP: u64 = u64::MAX;
+
 const ERR_CONFIG: jint = -1;
 const ERR_START: jint = -5;
 
@@ -40,6 +45,7 @@ fn engine_options(raw: &str) -> Result<nvfips::StartOptions, jint> {
         public_seeds: opts.public_seeds,
         udp_bind: opts.udp_bind,
         udp_port: opts.udp_port,
+        max_serve_bytes: NO_SERVE_CAP,
         ..Default::default()
     })
 }
@@ -155,5 +161,11 @@ mod tests {
         assert_eq!(opts.udp_bind, "127.0.0.1");
         assert_eq!(opts.udp_port, 47100);
         assert!(!opts.public_seeds);
+    }
+
+    #[test]
+    fn sharing_has_no_total_cap_that_would_turn_the_bunker_off() {
+        assert_eq!(engine_options("{}").unwrap().max_serve_bytes, u64::MAX);
+        assert_eq!(engine_options(r#"{"max_serve_bytes":1}"#).err(), Some(ERR_CONFIG));
     }
 }
