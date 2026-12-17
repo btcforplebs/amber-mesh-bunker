@@ -29,6 +29,7 @@ import com.greenart7c3.nostrsigner.Amber
 import com.greenart7c3.nostrsigner.AmberLog
 import com.greenart7c3.nostrsigner.SavedAccounts
 import com.greenart7c3.nostrsigner.common.EncryptionType
+import com.greenart7c3.nostrsigner.common.SignerType
 import com.greenart7c3.nostrsigner.common.nip46SignerType
 import com.greenart7c3.nostrsigner.common.nip46StaleReason
 import com.greenart7c3.nostrsigner.common.relays.SenderRateLimiter
@@ -37,6 +38,7 @@ import com.greenart7c3.nostrsigner.data.SettingsStore
 import com.greenart7c3.nostrsigner.database.BunkerEventDao
 import com.greenart7c3.nostrsigner.database.BunkerEventEntity
 import com.greenart7c3.nostrsigner.database.LogEntity
+import com.greenart7c3.nostrsigner.fips.FipsBunker
 import com.greenart7c3.nostrsigner.models.Account
 import com.greenart7c3.nostrsigner.models.AmberBunkerRequest
 import com.greenart7c3.nostrsigner.models.BunkerClientMetadata
@@ -64,6 +66,7 @@ class EventNotificationConsumer(
     private val scope: CoroutineScope,
     private val notificationCache: LruCache<String, Long>,
     private val bunkerResponder: BunkerResponder,
+    private val onFipsClientPassedConnect: (String) -> Unit = {},
     private val onConnectionsChanged: suspend () -> Unit,
 ) {
     internal fun saveLog(
@@ -260,7 +263,7 @@ class EventNotificationConsumer(
         saveLog("Decrypted request ${bunkerRequest.id} method ${bunkerRequest.method}", relay.url, acc.npub)
 
         // Read from raw JSON: Quartz's BunkerRequestConnect drops params[3] (https://github.com/nostr-protocol/nips/pull/2381).
-        val clientMetadata = if (bunkerRequest is BunkerRequestConnect) BunkerClientMetadata.fromConnectRequest(requestStr) else null
+        val clientMetadata = if (bunkerRequest is BunkerRequestConnect) withoutRemoteIconForFipsClients(BunkerClientMetadata.fromConnectRequest(requestStr), relay) else null
 
         val unverified = AmberBunkerRequest(
             request = bunkerRequest,
@@ -283,8 +286,11 @@ class EventNotificationConsumer(
         val admission = Nip46RequestAdmission(services)
         val params = admission.readParams(acc, unverified, type, relay) ?: return
         val admitted = admission.admit(event, acc, unverified, type, params, relay) ?: return
+        if (type == SignerType.CONNECT && FipsBunker.isDoorRelay(relay)) onFipsClientPassedConnect(event.pubKey)
         Nip46AdmittedRequests(applicationContext, services, ::notificationManager, onConnectionsChanged).answer(admitted, params.pubKey, relay.url)
     }
+
+    private fun withoutRemoteIconForFipsClients(metadata: BunkerClientMetadata?, relay: NormalizedRelayUrl): BunkerClientMetadata? = if (metadata != null && FipsBunker.isDoorRelay(relay)) metadata.copy(image = "") else metadata
 
     fun notificationManager(): NotificationManager = ContextCompat.getSystemService(applicationContext, NotificationManager::class.java) as NotificationManager
 

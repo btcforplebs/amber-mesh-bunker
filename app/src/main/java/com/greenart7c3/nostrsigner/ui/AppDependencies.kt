@@ -7,6 +7,7 @@ import com.greenart7c3.nostrsigner.data.AccountRepository
 import com.greenart7c3.nostrsigner.data.PendingReports
 import com.greenart7c3.nostrsigner.data.RelayClient
 import com.greenart7c3.nostrsigner.data.SettingsStore
+import com.greenart7c3.nostrsigner.fips.FipsBunker
 import com.greenart7c3.nostrsigner.service.BunkerResponder
 import com.greenart7c3.nostrsigner.service.EphemeralPayloadStore
 import com.greenart7c3.nostrsigner.service.LocalBunkerRelayServer
@@ -20,6 +21,7 @@ val LocalAccountRepository = staticCompositionLocalOf<AccountRepository> { error
 val LocalRelayClient = staticCompositionLocalOf<RelayClient> { error("No RelayClient provided") }
 val LocalBunkerResponder = staticCompositionLocalOf<BunkerResponder> { error("No BunkerResponder provided") }
 val LocalBunkerRelay = staticCompositionLocalOf<LocalBunkerRelayServer> { error("No LocalBunkerRelayServer provided") }
+val LocalFipsBunker = staticCompositionLocalOf<FipsBunker> { error("No FipsBunker provided") }
 val LocalNotificationSubscription = staticCompositionLocalOf<NotificationSubscription> { error("No NotificationSubscription provided") }
 val LocalProfileSubscription = staticCompositionLocalOf<ProfileSubscription> { error("No ProfileSubscription provided") }
 val LocalPendingReports = staticCompositionLocalOf<PendingReports> { error("No PendingReports provided") }
@@ -35,6 +37,7 @@ fun appDependencies(amber: Amber): Array<ProvidedValue<*>> = arrayOf(
     LocalPayloadStore provides amber.payloadStore,
     LocalBunkerResponder provides amber.bunkerResponder,
     LocalBunkerRelay provides amber.localBunkerRelay,
+    LocalFipsBunker provides amber.fipsBunker,
     LocalNotificationSubscription provides amber.notificationSubscription,
     LocalProfileSubscription provides amber.profileSubscription,
     LocalPendingReports provides amber.pendingReports,

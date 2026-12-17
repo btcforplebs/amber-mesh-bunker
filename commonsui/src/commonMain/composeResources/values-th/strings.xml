@@ -1251,4 +1251,12 @@
     <string name="bunker_proxy_connecting">กำลังเชื่อมต่อกับบังเกอร์…</string>
     <string name="bunker_proxy_generate_explanation">เปิด URI นี้ในบังเกอร์ของคุณเพื่ออนุญาตให้ Amber ทำหน้าที่เป็นพร็อกซี เมื่อคุณอนุมัติในบังเกอร์แล้ว ให้กลับมาที่นี่และแตะ “รอการเชื่อมต่อ”</string>
     <string name="bunker_proxy_wait_for_connect">รอการเชื่อมต่อ</string>
+    <string name="fips_bunker">บังเกอร์ FIPS (ไม่ใช้รีเลย์)</string>
+    <string name="fips_bunker_sub">เรียกใช้โหนดเครือข่าย FIPS ที่มีคีย์โหนดของตัวเอง เพื่อให้ไคลเอนต์ NIP-46 เข้าถึงผู้ลงนามนี้ผ่านเครือข่ายโดยไม่ต้องใช้รีเลย์ Nostr</string>
+    <string name="fips_bunker_running">เปิดอยู่ โหนด %1$s</string>
+    <string name="fips_bunker_problem">เริ่มบังเกอร์ FIPS ไม่สำเร็จ: %1$s</string>
+    <string name="fips_bunker_forget">ปิดและลืมคีย์โหนด</string>
+    <string name="fips_bunker_over_mesh">ผ่านเครือข่าย FIPS (ไม่ใช้รีเลย์)</string>
+    <string name="fips_bunker_over_mesh_sub">ไคลเอนต์เข้าถึงบังเกอร์นี้ผ่านเครือข่าย FIPS ไม่ใช่ผ่านรีเลย์ ลิงก์มี npub ของโหนดในอุปกรณ์นี้ ไม่ใช่คีย์ของคุณ</string>
+    <string name="fips_bunker_not_running">โหนด FIPS ไม่ได้ทำงานอยู่</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import com.greenart7c3.nostrsigner.fips.redactFipsDoorToken
 
 @Dao
 abstract class LogDao(private val database: LogDatabase) {
@@ -33,8 +34,9 @@ abstract class LogDao(private val database: LogDatabase) {
 
     @Transaction
     open suspend fun insertOrCollapse(logEntity: LogEntity) {
-        val boundedMessage = truncateMessage(logEntity.message)
-        val boundedEntity = if (boundedMessage === logEntity.message) logEntity else logEntity.copy(message = boundedMessage)
+        val redacted = logEntity.copy(url = redactFipsDoorToken(logEntity.url), message = redactFipsDoorToken(logEntity.message))
+        val boundedMessage = truncateMessage(redacted.message)
+        val boundedEntity = if (boundedMessage === redacted.message) redacted else redacted.copy(message = boundedMessage)
         val existingId = findRecentDuplicate(
             url = boundedEntity.url,
             type = boundedEntity.type,

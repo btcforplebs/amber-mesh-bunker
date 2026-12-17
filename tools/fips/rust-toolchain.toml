@@ -1,0 +1,4 @@
+# Pinned so the committed libamber_fips.so can be rebuilt byte for byte (README.md).
+[toolchain]
+channel = "1.94.1"
+profile = "minimal"

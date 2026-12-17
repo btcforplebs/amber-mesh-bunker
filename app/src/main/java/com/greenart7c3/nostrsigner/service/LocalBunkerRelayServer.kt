@@ -85,7 +85,7 @@ class LocalBunkerRelayServer(
     }
 }
 
-private fun approvedRelaySenders(context: Context, accountRepository: AccountRepository): Set<String> = buildSet {
+internal fun approvedRelaySenders(context: Context, accountRepository: AccountRepository): Set<String> = buildSet {
     SavedAccounts.all(context).forEach { account ->
         runCatching { add(account.npub.bechToBytes().toHexKey()) }
         addAll(accountRepository.getDatabase(account.npub).applicationListDao().getAllKeys())

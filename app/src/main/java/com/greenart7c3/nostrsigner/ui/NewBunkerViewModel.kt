@@ -9,6 +9,7 @@ import com.greenart7c3.nostrsigner.common.generateBunkerPrivKey
 import com.greenart7c3.nostrsigner.data.AccountRepository
 import com.greenart7c3.nostrsigner.data.RelayClient
 import com.greenart7c3.nostrsigner.database.ApplicationEntity
+import com.greenart7c3.nostrsigner.fips.FipsBunker
 import com.greenart7c3.nostrsigner.models.Account
 import com.greenart7c3.nostrsigner.service.LocalKeyAccountIndex
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -19,6 +20,7 @@ import kotlinx.coroutines.withContext
 class NewBunkerViewModel(
     private val accountRepository: AccountRepository,
     private val relayClient: RelayClient,
+    private val fipsBunker: FipsBunker,
 ) : ViewModel() {
     fun create(account: Account, name: String, relays: List<NormalizedRelayUrl>, secret: String, deleteAfter: Long, onCreated: () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -50,14 +52,17 @@ class NewBunkerViewModel(
         if (saved.localPubKey.isNotEmpty()) {
             check(LocalKeyAccountIndex.lookup(saved.localPubKey)?.npub == account.npub)
         }
-        val relays = saved.relays.joinToString(separator = "&") { "relay=${it.url}" }
         val signerPubKey = saved.localPubKey.ifEmpty { account.hexKey }
+        if (fipsBunker.isFipsConnection(saved.relays)) {
+            return@withContext checkNotNull(fipsBunker.bunkerUri(signerPubKey, saved.secret)) { "FIPS node is not running" }
+        }
+        val relays = saved.relays.joinToString(separator = "&") { "relay=${it.url}" }
         "bunker://$signerPubKey?$relays&secret=${saved.secret}"
     }
 
     companion object {
-        fun factory(accountRepository: AccountRepository, relayClient: RelayClient): ViewModelProvider.Factory = viewModelFactory {
-            initializer { NewBunkerViewModel(accountRepository, relayClient) }
+        fun factory(accountRepository: AccountRepository, relayClient: RelayClient, fipsBunker: FipsBunker): ViewModelProvider.Factory = viewModelFactory {
+            initializer { NewBunkerViewModel(accountRepository, relayClient, fipsBunker) }
         }
     }
 }

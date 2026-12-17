@@ -30,6 +30,9 @@ interface ApplicationListDao {
     @Query("SELECT `key` FROM application")
     fun getAllKeys(): List<String>
 
+    @Query("SELECT `key`, name, relays, icon, lastUsed FROM application WHERE NOT (deleteAfter BETWEEN 1 AND :now)")
+    fun getUnexpiredApplicationListItems(now: Long): List<ApplicationListItem>
+
     @Query("SELECT `key`, `name` FROM application WHERE name <> ''")
     fun getApplicationKeyNames(): List<ApplicationKeyName>
 }

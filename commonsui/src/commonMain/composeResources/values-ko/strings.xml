@@ -1227,4 +1227,12 @@ Android용 모든 Nostr 앱 보기:</string>
     <string name="bunker_proxy_connecting">벙커에 연결 중…</string>
     <string name="bunker_proxy_generate_explanation">벙커에서 이 URI를 열어 Amber가 프록시로 작동하도록 승인하세요. 벙커에서 승인한 후 여기로 돌아와 “연결 대기”를 탭하세요.</string>
     <string name="bunker_proxy_wait_for_connect">연결 대기</string>
+    <string name="fips_bunker">FIPS 벙커 (릴레이 없음)</string>
+    <string name="fips_bunker_sub">자체 노드 키를 가진 FIPS 메시 노드를 실행해, NIP-46 클라이언트가 Nostr 릴레이 없이 메시로 이 서명자에 연결하게 합니다.</string>
+    <string name="fips_bunker_running">켜짐. 노드 %1$s</string>
+    <string name="fips_bunker_problem">FIPS 벙커를 시작하지 못했습니다: %1$s</string>
+    <string name="fips_bunker_forget">끄고 노드 키 삭제</string>
+    <string name="fips_bunker_over_mesh">FIPS 메시로 (릴레이 없음)</string>
+    <string name="fips_bunker_over_mesh_sub">클라이언트는 릴레이가 아닌 FIPS 메시로 이 벙커에 연결합니다. 링크에는 내 키가 아니라 이 기기의 노드 npub이 들어 있습니다.</string>
+    <string name="fips_bunker_not_running">FIPS 노드가 실행 중이 아닙니다</string>
 </resources>

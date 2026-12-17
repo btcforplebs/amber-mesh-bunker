@@ -1228,4 +1228,12 @@ Yapabilecekleriniz:
     <string name="bunker_proxy_connecting">Bunker sunucusuna bağlanılıyor…</string>
     <string name="bunker_proxy_generate_explanation">Amber uygulamasına proxy olarak hareket etme yetkisi vermek için bu URI adresini bunker uygulamanızda açın. Bunker tarafında onayladıktan sonra buraya dönün ve “Bağlantıyı bekle” seçeneğine dokunun.</string>
     <string name="bunker_proxy_wait_for_connect">Bağlantıyı bekle</string>
+    <string name="fips_bunker">FIPS sığınağı (rölesiz)</string>
+    <string name="fips_bunker_sub">Kendi düğüm anahtarına sahip bir FIPS ağ düğümü çalıştırır; böylece NIP-46 istemcileri bu imzalayıcıya Nostr rölesi olmadan ağ üzerinden ulaşır.</string>
+    <string name="fips_bunker_running">Açık. Düğüm %1$s</string>
+    <string name="fips_bunker_problem">FIPS sığınağı başlatılamadı: %1$s</string>
+    <string name="fips_bunker_forget">Kapat ve düğüm anahtarını unut</string>
+    <string name="fips_bunker_over_mesh">FIPS ağı üzerinden (rölesiz)</string>
+    <string name="fips_bunker_over_mesh_sub">İstemciler bu sığınağa röleler yerine FIPS ağı üzerinden ulaşır. Bağlantı senin anahtarını değil, bu cihazın düğüm npub'ını taşır.</string>
+    <string name="fips_bunker_not_running">FIPS düğümü çalışmıyor</string>
 </resources>

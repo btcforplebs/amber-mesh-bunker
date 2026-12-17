@@ -1,0 +1,46 @@
+[package]
+name = "amber-fips"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# JNI bridge for Amber's FIPS bunker: upstream FIPS (crates.io fips-mesh, the
+# jmcorgan/fips v0.5.4 release) in Amber's process with an app-owned TUN, and
+# a userspace TCP stack (src/vendor/stack.rs, MIT, from Nostr Vault) that
+# shares one loopback port (the bunker door) on mesh port 80.
+[lib]
+name = "amber_fips"
+crate-type = ["cdylib"]
+
+[workspace]
+
+[dependencies]
+# Upstream FIPS release v0.5.4 (https://github.com/jmcorgan/fips/releases/tag/v0.5.4),
+# published on crates.io as fips-mesh; the library is `fips`. Exact version;
+# Cargo.lock pins its checksum.
+fips = { package = "fips-mesh", version = "=0.5.4" }
+smoltcp = { version = "0.13.1", default-features = false, features = ["std", "medium-ip", "proto-ipv6", "socket-tcp"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+# Read-only advert fetch for meet/1 (src/meet.rs); the same nostr-sdk fips-mesh
+# already links, so no new crate is added.
+nostr-sdk = "=0.44.1"
+sha2 = "0.11"
+bech32 = "0.12"
+anyhow = "1"
+socket2 = "0.6"
+getrandom = "0.3"
+jni = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tracing = "0.1"
+zeroize = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+tracing-android = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "unwind"

@@ -1251,4 +1251,12 @@ Android 向け Nostr アプリをすべて見つけるには</string>
     <string name="bunker_proxy_connecting">バンカーに接続中…</string>
     <string name="bunker_proxy_generate_explanation">バンカーでこの URI を開き、Amber がプロキシとして動作することを許可してください。バンカー側で承認したら、ここに戻って「接続を待機」をタップしてください。</string>
     <string name="bunker_proxy_wait_for_connect">接続を待機</string>
+    <string name="fips_bunker">FIPS バンカー（リレーなし）</string>
+    <string name="fips_bunker_sub">専用のノード鍵を持つ FIPS メッシュノードを動かし、NIP-46 クライアントが Nostr リレーを使わずにメッシュ経由でこの署名者に届くようにします。</string>
+    <string name="fips_bunker_running">オン。ノード %1$s</string>
+    <string name="fips_bunker_problem">FIPS バンカーを開始できませんでした: %1$s</string>
+    <string name="fips_bunker_forget">オフにしてノード鍵を削除</string>
+    <string name="fips_bunker_over_mesh">FIPS メッシュ経由（リレーなし）</string>
+    <string name="fips_bunker_over_mesh_sub">クライアントはリレーではなく FIPS メッシュ経由でこのバンカーに接続します。リンクに含まれるのはこの端末のノード npub で、あなたの鍵ではありません。</string>
+    <string name="fips_bunker_not_running">FIPS ノードが動作していません</string>
 </resources>

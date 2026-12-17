@@ -32,6 +32,7 @@ import com.greenart7c3.nostrsigner.commonsui.clear_logs
 import com.greenart7c3.nostrsigner.commonsui.export_logs
 import com.greenart7c3.nostrsigner.commonsui.getStringBlocking
 import com.greenart7c3.nostrsigner.commonsui.log_repeated
+import com.greenart7c3.nostrsigner.fips.redactFipsDoorToken
 import com.greenart7c3.nostrsigner.models.Account
 import com.greenart7c3.nostrsigner.models.TimeUtils
 import com.greenart7c3.nostrsigner.service.SharedFiles
@@ -80,13 +81,17 @@ fun LogsScreen(
     }
 }
 
+internal fun sharedLogLine(time: String, log: LogEntry): String {
+    val repeats = if (log.repeatCount > 1) " (x${log.repeatCount})" else ""
+    return redactFipsDoorToken("$time | ${log.url} | ${log.type} | ${log.message}$repeats")
+}
+
 private suspend fun shareLogs(context: Context, logs: List<LogEntry>) {
     val logsText =
         logs.joinToString("\n") { log ->
             val time =
                 TimeUtils.formatDateTime(context, log.time, withSeconds = true)
-            val repeats = if (log.repeatCount > 1) " (x${log.repeatCount})" else ""
-            "$time | ${log.url} | ${log.type} | ${log.message}$repeats"
+            sharedLogLine(time, log)
         }
     val logsFile = File(SharedFiles.freshShareDir(context), "amber-logs.txt")
     logsFile.writeText(logsText)
@@ -163,7 +168,7 @@ private fun LogRow(
             )
             Text(
                 modifier = Modifier.padding(top = 4.dp),
-                text = log.url,
+                text = redactFipsDoorToken(log.url),
                 fontSize = 20.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -175,7 +180,7 @@ private fun LogRow(
             )
             Text(
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
-                text = if (log.repeatCount > 1) stringResource(Res.string.log_repeated, log.message, log.repeatCount) else log.message,
+                text = redactFipsDoorToken(if (log.repeatCount > 1) stringResource(Res.string.log_repeated, log.message, log.repeatCount) else log.message),
                 fontSize = 20.sp,
             )
 

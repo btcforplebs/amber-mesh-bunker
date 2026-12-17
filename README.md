@@ -1,4 +1,8 @@
-# Amber: Nostr event signer for Android
+# Amber Mesh Bunker
+
+This is Amber with one addition: a NIP-46 bunker that clients reach over the [FIPS](https://github.com/jmcorgan/fips) mesh, with no Nostr relay. The node runs inside Amber with its own key and needs no VPN. See [docs/mesh-bunker.md](docs/mesh-bunker.md) for what it adds and why, how it works, and how to rebuild it. Everything below is Amber's own README.
+
+## Amber: Nostr event signer for Android
 
 > **Beta: test with us.** This is a FIPS mesh build of [Amber](https://github.com/greenart7c3/Amber): sign in with your signer over the mesh, no relays needed. It is new and still changing. Try it with throwaway keys, and tell us what breaks: [open an issue](https://github.com/btcforplebs/amber-mesh-bunker/issues).
 

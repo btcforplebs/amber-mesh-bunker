@@ -1228,4 +1228,12 @@ Was du tun kannst:
     <string name="bunker_proxy_connecting">Verbinde mit Bunker…</string>
     <string name="bunker_proxy_generate_explanation">Öffne diese URI in deinem Bunker, um Amber als Proxy dafür zu autorisieren. Sobald du im Bunker zugestimmt hast, kehre hierher zurück und tippe auf „Auf Verbindung warten“.</string>
     <string name="bunker_proxy_wait_for_connect">Auf Verbindung warten</string>
+    <string name="fips_bunker">FIPS-Bunker (ohne Relays)</string>
+    <string name="fips_bunker_sub">Betreibt einen FIPS-Mesh-Knoten mit eigenem Knotenschlüssel, sodass NIP-46-Clients diesen Signer über das Mesh ohne Nostr-Relay erreichen.</string>
+    <string name="fips_bunker_running">An. Knoten %1$s</string>
+    <string name="fips_bunker_problem">FIPS-Bunker konnte nicht starten: %1$s</string>
+    <string name="fips_bunker_forget">Ausschalten und Knotenschlüssel vergessen</string>
+    <string name="fips_bunker_over_mesh">Über das FIPS-Mesh (ohne Relays)</string>
+    <string name="fips_bunker_over_mesh_sub">Clients erreichen diesen Bunker über das FIPS-Mesh statt über Relays. Der Link enthält die Knoten-npub dieses Geräts, nicht deinen Schlüssel.</string>
+    <string name="fips_bunker_not_running">Der FIPS-Knoten läuft nicht</string>
 </resources>

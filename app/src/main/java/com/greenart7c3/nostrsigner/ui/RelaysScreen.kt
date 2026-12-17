@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.greenart7c3.nostrsigner.BuildFlavorChecker
 import com.greenart7c3.nostrsigner.LocalPreferences
@@ -39,9 +40,15 @@ import com.greenart7c3.nostrsigner.commonsui.d_local_bunker_server
 import com.greenart7c3.nostrsigner.commonsui.d_local_bunker_server_sub
 import com.greenart7c3.nostrsigner.commonsui.d_saved
 import com.greenart7c3.nostrsigner.commonsui.default_profile_relays
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_forget
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_problem
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_running
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_sub
 import com.greenart7c3.nostrsigner.commonsui.relay_trust_score
 import com.greenart7c3.nostrsigner.commonsui.relay_trust_score_description
 import com.greenart7c3.nostrsigner.commonsui.save
+import com.greenart7c3.nostrsigner.fips.FipsBunkerState
 import com.greenart7c3.nostrsigner.service.TrustScoreService
 import com.greenart7c3.nostrsigner.ui.components.AmberButton
 import com.greenart7c3.nostrsigner.ui.navigation.Route
@@ -117,6 +124,8 @@ fun RelaysScreen(
             }
 
             LocalBunkerServerSettings()
+
+            if (LocalFipsBunker.current.isAvailable) FipsBunkerSettings()
         }
     }
 }
@@ -226,4 +235,49 @@ private fun LocalBunkerPortField(
             onClick = onSave,
         )
     }
+}
+
+@Composable
+private fun FipsBunkerSettings() {
+    val fipsBunker = LocalFipsBunker.current
+    val scope = rememberCoroutineScope()
+    val state by fipsBunker.state.collectAsStateWithLifecycle()
+
+    Column {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { scope.launch(Dispatchers.IO) { fipsBunker.setEnabled(!state.enabled) } }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(Res.string.fips_bunker))
+                Text(
+                    text = fipsBunkerStatusText(state),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                )
+            }
+            Switch(
+                checked = state.enabled,
+                onCheckedChange = { enabled -> scope.launch(Dispatchers.IO) { fipsBunker.setEnabled(enabled) } },
+            )
+        }
+        if (state.enabled || state.nodeNpub != null) {
+            AmberButton(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                text = stringResource(Res.string.fips_bunker_forget),
+                onClick = { scope.launch(Dispatchers.IO) { fipsBunker.turnOffAndForgetNodeKey() } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun fipsBunkerStatusText(state: FipsBunkerState): String = when {
+    state.problem != null -> stringResource(Res.string.fips_bunker_problem, state.problem.name)
+    state.running && state.nodeNpub != null -> stringResource(Res.string.fips_bunker_running, state.nodeNpub)
+    else -> stringResource(Res.string.fips_bunker_sub)
 }
