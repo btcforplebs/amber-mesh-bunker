@@ -11,8 +11,7 @@ before, and the new code stays off until a user turns it on.
 A relay bunker needs a relay that both sides can reach. That relay sees who
 talks to whom and when, and if it goes down, signing stops. With FIPS, no
 Nostr relay sees the request. Mesh nodes on the route (today the public
-seeds, because Amber's node dials out only and peers with nothing else)
-forward encrypted packets: they can't read the request, but they can see
+meeting nodes Amber's node links to, see below) forward encrypted packets: they can't read the request, but they can see
 that two nodes talk, when, and how much.
 [Nostr Vault](https://github.com/btcforplebs/nostr-vault) on Android already
 signs in with these links, and Clave on iOS does the same thing.
@@ -46,9 +45,12 @@ status and has *Turn off and forget node key*.
   any account or signer key. Account keys stay where they always were;
   signing still goes through `Account.sign()` and the normal permission
   checks.
-- **Nostr is off in the node.** It publishes no advert, uses no relay and
-  does no rendezvous. Rust accepts only `public_seeds`, `udp_bind` and
-  `udp_port` from Kotlin, and tests refuse anything else.
+- **The node never publishes to Nostr.** It sends no advert and does no
+  Nostr rendezvous or traversal offer. To find meeting nodes it only
+  *reads* public FIPS node adverts (`meet/1`, below) with a client that
+  holds no key, so it can't sign or send an event. Rust accepts only
+  `public_seeds`, `udp_bind` and `udp_port` from Kotlin, and tests refuse
+  anything else.
 
 ```text
 client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──▶ 127.0.0.1:<mesh side>
@@ -69,10 +71,28 @@ client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──�
 ## Ports and NAT
 
 - **Dial out only.** In production the node's UDP transport is
-  `outbound_only`. It dials the public FIPS seeds (`fips1.iris.to:51820`,
-  `fips2.iris.to:51820`) from an ephemeral port and opens no listening port.
-  It works behind NAT with no port forward or UPnP, as long as outbound UDP
-  is allowed.
+  `outbound_only`: it dials from an ephemeral port and opens no listening
+  port. It works behind NAT with no port forward or UPnP, as long as
+  outbound UDP is allowed.
+- **Meeting nodes (`meet/1`).** No address is shipped. On start the node
+  reads kind 37195 FIPS adverts from `relay.damus.io`, `nos.lol`,
+  `temp.iris.to` and `relay.btcforplebs.com` (read only, 5 s each), keeps
+  those with a public IPv4 UDP endpoint, ranks them by
+  `sha256("fips-meet/1" || pubkey)` and links to the first 2 that answer
+  (at most 6 tries, 5 s each; a miss is skipped for 10 min). Every app using
+  [meet/1](https://github.com/btcforplebs/fips-signer-kit/blob/main/docs/MEET.md)
+  ranks the same way, so a client and this bunker land on the same node.
+  It reads again when every link is lost; a lost link is replaced from the
+  current ranking. With no relay answering it uses the last read for up to
+  24 h. The rule is tested against fips-signer-kit's `vectors/meet.json`
+  (`tools/fips/tests/vectors/meet.json`).
+- **Keep-alive.** Link heartbeat every 10 s (carrier NAT can drop a quiet
+  UDP mapping after 30 s), session idle 900 s, the same as the iOS FIPS
+  Node.
+- **Control socket.** `meet/1` makes links and reads their state through
+  the node's control socket, a Unix socket in the app's private
+  `no_backup/fips/` directory. The JNI status carries `meet`: state,
+  candidate count and the links (npub, rank, up, srtt).
 - **No network-facing TCP.** Both door ports bind `127.0.0.1`. The inner side
   answers 404 to anyone without the token, so other apps on the phone can't
   use it or hold its slots.
@@ -113,7 +133,7 @@ cd tools/fips
 cargo test
 ./build.sh arm64-v8a      # no argument: every ABI
 shasum -a 256 ../../app/src/fips/jniLibs/arm64-v8a/libamber_fips.so
-# dce873ef465fa886abd10af0acc8b2fbd57a2bf7d5e74701528ae594fcf3587a
+# c5c04ff4b6f9263bdf28eec52e165ccf5156acfdb0c0a8a85b82a2abf86d0fac
 ```
 
 The build uses `--locked` and remaps local paths, and two clean builds gave
@@ -136,8 +156,10 @@ details.
 
 - Only `arm64-v8a` is committed. Other ABIs hide the option until
   `build.sh` is run for them.
-- Reaching the node by npub through the public seeds hasn't been tested end
-  to end; the proofs used a loopback address.
+- Reaching the node by npub through a meeting node hasn't been tested end
+  to end with a client yet; the proofs used a loopback address. The
+  emulator did link to 2 public meeting nodes 13 s after start.
+- `meet/1` isn't re-run on a network change yet (next lane).
 - The node, the stack and the nsec share Amber's process. The engine API
   never sees the nsec, but a memory-safety bug anywhere in the process could.
   Most of the code is Rust.

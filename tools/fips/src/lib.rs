@@ -7,13 +7,17 @@
 //! spliced to one loopback port, Amber's bunker door. This bridge only
 //! narrows what Amber may ask of it:
 //!
-//! - Nostr is always off: no advert, no rendezvous, no relay.
+//! - The node never publishes to Nostr: no advert, no rendezvous, no
+//!   traversal offer. With `public_seeds` it reads public node adverts
+//!   (`meet/1`, `meet.rs`) from four relays, read only, to pick its meeting
+//!   nodes; the status carries their links.
 //! - The node key is passed in by the app and is never an account key; the
 //!   app checks that before calling `start`.
 //! - Only `start`, `share`, `unshare`, `status`, `stop` and key generation
 //!   are exposed.
 
 mod engine;
+mod meet;
 mod node;
 mod vendor;
 
@@ -132,7 +136,7 @@ mod tests {
 
     fn config(raw: &str) -> fips::Config {
         let opts = options(raw).unwrap();
-        engine::mesh_config(&engine::config_yaml(&opts).unwrap()).unwrap()
+        engine::mesh_config(&engine::config_yaml(&opts, None).unwrap()).unwrap()
     }
 
     #[test]
@@ -141,15 +145,29 @@ mod tests {
         assert!(!cfg.node.rendezvous.nostr.enabled);
         assert!(!cfg.node.rendezvous.nostr.advertise);
         assert!(cfg.peers.is_empty());
-        let yaml = engine::config_yaml(&engine::Options::default()).unwrap();
+        assert!(!cfg.node.control.enabled);
+        let yaml = engine::config_yaml(&engine::Options::default(), None).unwrap();
         assert!(yaml.contains("outbound_only: true"), "{}", *yaml);
     }
 
     #[test]
-    fn public_seeds_are_the_only_peers() {
-        let cfg = config(r#"{"public_seeds":true}"#);
-        assert_eq!(cfg.peers.len(), engine::PUBLIC_SEEDS.len());
-        assert!(!cfg.node.rendezvous.nostr.enabled);
+    fn session_idle_is_900_and_heartbeat_at_most_25() {
+        let cfg = config("{}");
+        assert_eq!(cfg.node.session.idle_timeout_secs, 900);
+        assert!(cfg.node.heartbeat_interval_secs <= 25 && cfg.node.heartbeat_interval_secs > 0);
+    }
+
+    #[test]
+    fn public_mesh_uses_meet_not_fixed_seeds() {
+        let opts = options(r#"{"public_seeds":true}"#).unwrap();
+        let path = std::path::Path::new("/data/user/0/com.greenart7c3.nostrsigner/no_backup/fips/ctl.sock");
+        let cfg = engine::mesh_config(&engine::config_yaml(&opts, Some(path)).unwrap()).unwrap();
+        assert!(cfg.peers.is_empty(), "no address is shipped");
+        assert!(!cfg.node.rendezvous.nostr.enabled && !cfg.node.rendezvous.nostr.advertise);
+        assert!(cfg.node.control.enabled);
+        assert_eq!(cfg.node.control.socket_path, path.to_str().unwrap());
+        assert!(engine::config_yaml(&opts, Some(std::path::Path::new("relative/ctl.sock"))).is_err());
+        assert!(engine::config_yaml(&opts, Some(std::path::Path::new("/tmp/a\"b"))).is_err());
     }
 
     #[test]
@@ -162,9 +180,9 @@ mod tests {
 
     #[test]
     fn loopback_test_bind_passes_through() {
-        let yaml = engine::config_yaml(&options(r#"{"udp_bind":"127.0.0.1","udp_port":47100}"#).unwrap()).unwrap();
+        let yaml = engine::config_yaml(&options(r#"{"udp_bind":"127.0.0.1","udp_port":47100}"#).unwrap(), None).unwrap();
         assert!(yaml.contains("bind_addr: \"127.0.0.1:47100\"") && !yaml.contains("outbound_only"), "{}", *yaml);
-        assert!(engine::config_yaml(&options(r#"{"udp_bind":"not-an-ip","udp_port":1}"#).unwrap()).is_err());
+        assert!(engine::config_yaml(&options(r#"{"udp_bind":"not-an-ip","udp_port":1}"#).unwrap(), None).is_err());
     }
 
     #[test]
@@ -172,5 +190,31 @@ mod tests {
         let nsec = engine::generate_nsec();
         assert!(nsec.starts_with("nsec1"));
         assert!(fips::decode_nsec(&nsec).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod live {
+    /// Live check against the public relays and nodes: `cargo test -- --ignored live`.
+    #[test]
+    #[ignore]
+    fn live_meet_links_to_public_nodes() {
+        let nsec = super::engine::generate_nsec();
+        super::engine::start(&nsec, &super::options(r#"{"public_seeds":true}"#).unwrap()).unwrap();
+        let t0 = std::time::Instant::now();
+        let mut last = String::new();
+        while t0.elapsed() < std::time::Duration::from_secs(90) {
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            last = super::engine::status_json();
+            let v: serde_json::Value = serde_json::from_str(&last).unwrap();
+            let up = v["meet"]["links"].as_array().map(|l| l.iter().filter(|x| x["up"] == true && x["srtt_ms"].is_number()).count()).unwrap_or(0);
+            eprintln!("{:>3}s {last}", t0.elapsed().as_secs());
+            if up >= 2 {
+                break;
+            }
+        }
+        super::engine::stop();
+        let v: serde_json::Value = serde_json::from_str(&last).unwrap();
+        assert!(v["meet"]["links"].as_array().is_some_and(|l| l.iter().any(|x| x["up"] == true && x["srtt_ms"].is_number())), "{last}");
     }
 }

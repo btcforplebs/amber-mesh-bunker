@@ -1,0 +1,2548 @@
+{
+ "comment": "meet/1 (docs/MEET.md): filter and rank kind 37195 FIPS adverts so every phone picks the same meeting nodes. Each set gives the adverts as read from the relays (ids and sigs are placeholders; checking them is step 0, the Nostr library's job), the phone's own npub, now (unix s) and the skip list. expect.order = every kept author, best first; scores = sha256(salt || pubkey) hex for each; tries = order minus skip, at most 6; picks = first 2 of tries; rejected = dropped authors and why. Regenerate with python3 -I vectors/meet_gen.py.",
+ "version": "meet/1",
+ "salt": "fips-meet/1",
+ "picks": 2,
+ "max_tries": 6,
+ "sets": [
+  {
+   "name": "eight good adverts",
+   "note": "all kept; order is by score alone",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "8f07d8f1d0b973d1abb284937c227ba54732926471a2ce84d2f91a65eb6c085a",
+     "pubkey": "dedcb0fcc88f30cf77cdb0909a870ee049f1d028c9bfce7c8a3fe9337b90aaa4",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.1.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4daea871d85f4024fd3efb91e9f821f6dd79b867d12c0c3232ffb071804f4893",
+     "pubkey": "163a03a645ae9447ea9d1b01e90541ed7350f043a0e75f9003d4bb6da9c3cf5f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.2.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "b755c5e8c90497776740fda30263f0491ae8c7071bbc766e828bf8ba38246b99",
+     "pubkey": "6eda359220aad8ce93469ac332007e163931d6e0dfbec1df8048fc9d9e4b0dcd",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.3.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "31bac8a0cf962f9cbbecea463c4b818abc7db9fed8d19e37d1fa882f3a9b7d73",
+     "pubkey": "5fff26123a3127705c10d14bda5a6c7458c59393fd2f8204a6b9f87e0f52c8d0",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.4.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "7a603797f36c9a1cfa96cd8793fd5fa6eb528a59e3ba47145823b486229e20bc",
+     "pubkey": "837647c767a8378f8cf1c065a961405897a5540d8ae0bf6fdd4789fc10824cbf",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.5.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "71a1222ae99efebcca7a1c235749620187802f2bed6190aac288e85967386c20",
+     "pubkey": "db694b8557290672b7979ce7823ee5b3ce549fbe2feff92509af487a508a0eaa",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.6.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "78fe005900cc1c08ebb2cc13cec13af6e9d9eaaa68d5d95658de81186a6073e2",
+     "pubkey": "7eded934eb57621d052fd7e735dd29d90330f0e130453a0befe479cde3f4b495",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.7.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "d03f6877b43895cce79c6d6aa1e7f1198299736246926608f14f1bb71f244760",
+     "pubkey": "53a844f3bce322b1356c556dfffeda8449b5dc4abd27a344a48390450e37bf7c",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.8.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv",
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1tlljvy36xynhqhqs699a5knvw3vvtyunl5hcyp9xh8u8ur6jergqefcxgh",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5",
+     "npub10m0djd8t2a3p6pf06lnnthffmypnpu8pxpzn5zl0u3uumcl5kj2svgahh5"
+    ],
+    "scores": [
+     "08c9b0ad78382a33ee73b2100a3076ab70f6d826022529b322f08b3005cbd83d",
+     "1437637e58b27761864c73c8a5c007be00c8e83e365fde1c4cbd96445b4adb33",
+     "1624ca7a55f840e06b3ef299f5f70afedd4c5af6db3cc4c9b7bafd4ce3c20a6f",
+     "4e703c3091f57e7b531494325472987a8272bf88006718e28529e0bebacfa501",
+     "8881e8a5e2d98c87265f409c83dc56f5b2ffeb6abe64219a0d9ae9922dff1d19",
+     "c6061d8fdb53e7c574b9ea381c1871436092442d3157403bb00c3b8a77771ea7",
+     "c735ddd9aa0fdd99d1dabdede59f8c2b0d2468a5716026c6c1d510eafe55e272",
+     "c976115abe7b08e3281aa03321553f99e19d8baf92879fd103b33a5d0f6a353d"
+    ],
+    "picks": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv"
+    ],
+    "tries": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv",
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1tlljvy36xynhqhqs699a5knvw3vvtyunl5hcyp9xh8u8ur6jergqefcxgh"
+    ],
+    "rejected": {}
+   }
+  },
+  {
+   "name": "same set, input reversed",
+   "note": "input order never changes the result",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "d03f6877b43895cce79c6d6aa1e7f1198299736246926608f14f1bb71f244760",
+     "pubkey": "53a844f3bce322b1356c556dfffeda8449b5dc4abd27a344a48390450e37bf7c",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.8.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "78fe005900cc1c08ebb2cc13cec13af6e9d9eaaa68d5d95658de81186a6073e2",
+     "pubkey": "7eded934eb57621d052fd7e735dd29d90330f0e130453a0befe479cde3f4b495",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.7.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "71a1222ae99efebcca7a1c235749620187802f2bed6190aac288e85967386c20",
+     "pubkey": "db694b8557290672b7979ce7823ee5b3ce549fbe2feff92509af487a508a0eaa",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.6.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "7a603797f36c9a1cfa96cd8793fd5fa6eb528a59e3ba47145823b486229e20bc",
+     "pubkey": "837647c767a8378f8cf1c065a961405897a5540d8ae0bf6fdd4789fc10824cbf",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.5.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "31bac8a0cf962f9cbbecea463c4b818abc7db9fed8d19e37d1fa882f3a9b7d73",
+     "pubkey": "5fff26123a3127705c10d14bda5a6c7458c59393fd2f8204a6b9f87e0f52c8d0",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.4.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "b755c5e8c90497776740fda30263f0491ae8c7071bbc766e828bf8ba38246b99",
+     "pubkey": "6eda359220aad8ce93469ac332007e163931d6e0dfbec1df8048fc9d9e4b0dcd",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.3.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4daea871d85f4024fd3efb91e9f821f6dd79b867d12c0c3232ffb071804f4893",
+     "pubkey": "163a03a645ae9447ea9d1b01e90541ed7350f043a0e75f9003d4bb6da9c3cf5f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.2.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "8f07d8f1d0b973d1abb284937c227ba54732926471a2ce84d2f91a65eb6c085a",
+     "pubkey": "dedcb0fcc88f30cf77cdb0909a870ee049f1d028c9bfce7c8a3fe9337b90aaa4",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.1.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv",
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1tlljvy36xynhqhqs699a5knvw3vvtyunl5hcyp9xh8u8ur6jergqefcxgh",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5",
+     "npub10m0djd8t2a3p6pf06lnnthffmypnpu8pxpzn5zl0u3uumcl5kj2svgahh5"
+    ],
+    "scores": [
+     "08c9b0ad78382a33ee73b2100a3076ab70f6d826022529b322f08b3005cbd83d",
+     "1437637e58b27761864c73c8a5c007be00c8e83e365fde1c4cbd96445b4adb33",
+     "1624ca7a55f840e06b3ef299f5f70afedd4c5af6db3cc4c9b7bafd4ce3c20a6f",
+     "4e703c3091f57e7b531494325472987a8272bf88006718e28529e0bebacfa501",
+     "8881e8a5e2d98c87265f409c83dc56f5b2ffeb6abe64219a0d9ae9922dff1d19",
+     "c6061d8fdb53e7c574b9ea381c1871436092442d3157403bb00c3b8a77771ea7",
+     "c735ddd9aa0fdd99d1dabdede59f8c2b0d2468a5716026c6c1d510eafe55e272",
+     "c976115abe7b08e3281aa03321553f99e19d8baf92879fd103b33a5d0f6a353d"
+    ],
+    "picks": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv"
+    ],
+    "tries": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv",
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1tlljvy36xynhqhqs699a5knvw3vvtyunl5hcyp9xh8u8ur6jergqefcxgh"
+    ],
+    "rejected": {}
+   }
+  },
+  {
+   "name": "filters",
+   "note": "every advert in rejected is dropped for the reason given; the four kept ones each have one usable public udp endpoint",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "1b186227fb19078f593b6a9bccfcdb8a1971af6b820a1f1bab1b9f5ef98c3c38",
+     "pubkey": "a4c88780384d196a33a70dc54bf61fbd40beb6c9239c10a0896ae918d76ec01d",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797500000"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "58e73bcfe6ffcc23b542ecd0d246eccf061b506f108bff1a23a8e1d12e3451eb",
+     "pubkey": "35d5f9042cdbe16c422ecf97af1227b3730f7d36dc8bb318829afc5ab4c6fda9",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "ce91d4f387ec2e05758ae5228f855b1adea532aff4a667f64c686ad1207baee6",
+     "pubkey": "43da256b242584b3943752dc8caaed7b543f1a76b6c571142685672231d67428",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "soon"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "8136600a29fc02eab5d125fda37054e5ebb010e0f60400dee99d478a5af38a8c",
+     "pubkey": "823434b8b60cf0f7b0e51d2146f097c151a7ac3541af4107b5885e68468d4538",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"10.1.2.3:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "872fd724e08c234db80879ba62ac56575d5b2e5707303f1f4f771f5c3a0c6358",
+     "pubkey": "343710be46706b17b73d76583bcf0b0b20ddc59161fe13ef0c92bac72092e3fe",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"172.20.0.5:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "5526590d6612f76a6ed84eb6fd7b574d703a4e8ab735e5e9534bb0b0d2a6f0a1",
+     "pubkey": "9793e065b5a4f353c56bd2191f08e447a0135367a09a5caad69fecf2fc527a68",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"192.168.1.5:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "0b4b10ee22e1ff1325bf117a27ae94024f4e2131a684a89ff900747051973aa6",
+     "pubkey": "0e6b9b686106c7de11d8a5111ac5036c8dde0d35ec087b8e432920c244b03cf0",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"100.100.0.1:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "3c4237eac948fad82d71fee8b0257da819f4c540860e4090c9eca6cf20354431",
+     "pubkey": "bf0310e75413bc6526addb2bebabdb8fbcd82ef559bdd919146a5bf08788b55b",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"127.0.0.1:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "6532c44ad33ad6313151037fe1dce6bc208b9f4301da329e319e1a2069b27acf",
+     "pubkey": "a35d3692d3f9c1c5217ecc4deddac93a68b2d8b07482eead0a2db61fa8473a9f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"169.254.9.9:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "9ff146e5f657c4d6981e9b453edfa3dce55a3caa01cf5a2531a78b0c6a00346f",
+     "pubkey": "f8288c242613ac25e0d62bc962518977483ea3189084d8ee361701d5656e4766",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"198.51.100.4:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "a884463b6c77fdd737400ec1c97af05f8b39fb5076b617f92a002f9ac53f6722",
+     "pubkey": "b8c639f121cb2e82c35946adb8bbea1e2c9de0a9ce04ab6680041ccb4fc789a9",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"239.1.1.1:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4035baf5edc7f862df8fbb7f2d45d26f922549290a0943beb36c81d00816515a",
+     "pubkey": "1233b593715b03449746ddee02609125877bb03de9591621a04427cc7b4d7a67",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"0.1.2.3:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "e57226c9e5eb74c77dcff93a80690576acc8130c4eec58726fecd9c25df7616e",
+     "pubkey": "5980d41ec03b63c14c4e173f537b990bcf749a00cd61bd7e43e45a64585512cc",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"250.1.1.1:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "cb325b7f6813151a7c5e44448f76f834663782ff2559c9da884d7bbd12732bb0",
+     "pubkey": "a1f86dd4f71c4550c48ab7583942cf079236a7f3e7ad5e33906a8ad75f212c32",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.0.9:0\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "0105f30b376c0a1a0d39a2d07b02d9a2beac0a7c9a0f57ba4d7e5ba9d7c894a1",
+     "pubkey": "b8a97bc923ffb67733c44d307479b9097f1cc2c7a19ee71a923e083553e58433",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.0.9:70000\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "43d9e895b4699444343851a96e292308b0ec2094d52202e70ad9f81e1eba6787",
+     "pubkey": "1d5f321e409686d60d10d7da49625968539430e3019e21980a183d5ee8297c2b",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.01.0.9:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "616b313d40d4b53c0eca408acffde5108afc462e3ba10f9291708c17fd6cb261",
+     "pubkey": "853f436c30bdb349f8899de90ba4a36e0073bea144a809b5a761c8903da1cab5",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"node.example.com:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "3f5847e3bd7ae8db54d106dca19b885e4b8700899d17d7eb9e4546a81c92124a",
+     "pubkey": "3a3082c55dddefd7b099e904991f3b9a62c4fcc21639454de278c62942d84407",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"[2001:db9::1]:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "7b6c4d3e35e53431ebe956a4bbfbdd275c2620dfe6fc447feeb86c32a28ed506",
+     "pubkey": "49dd1735cdf4782f32b365026a740a800533aab7ce5bf9c558a43c5eebee5258",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"nat\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4280cde220618c1857b1e95e4f4162687903406fa51cae78c054efab2d649508",
+     "pubkey": "76f92bf8b88fa69cfa862e3eeeb2cc2d3f0d87b684ea134f936af76df367e4ba",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"tcp\",\"addr\":\"45.0.0.10:443\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "65a52d1bbfd72fccc2c2dd62bbdad8c4acac0057c12d4efe35a366e12b240b57",
+     "pubkey": "0c292716338cdccf6c2622c9ea5505089e8fe61a3edaea1223384bb53b2e89b3",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1-next"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "5c1602fc253dde5ade6abed000686db9cd7efd925d73fadcce9cc0796f4f97be",
+     "pubkey": "0abb9314593e2f4a9d3427b729c41553ce25f54cf33a694d851a83925d9fba13",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "5c3c3dc5e020d2136179e3e7d5ac7779d69f061f9e9114d61f2bb3040a09568d",
+     "pubkey": "de7e8dee2a6a45d8b86f4d38c7c9d6a330844bba99b9db0baba59d02a2d52bc0",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v2"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "28ebd97d73ef64b8f3b62c4b5e93f94319512a0c076c46bca7ad089cc9cd51fa",
+     "pubkey": "019da45a2eb6d9c76209ed7aac65f39d65cf6d3c85e8dac12d29ea481f333426",
+     "created_at": 1797499940,
+     "kind": 30078,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "640a9391ecfbcbe62de361597104397620f37bfe0243958625c9b558623886ca",
+     "pubkey": "518c697491476b4f7020aab5d73d308025c2d543f932601a79b4e15e99d36a2e",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{not json",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "c8e93741c0a921b642ee16f25becd13f19d5cd7ef20709838046ca366317d4ac",
+     "pubkey": "7543bc77477e81e77b713f57b1d8e76c38b392e7e9bcf569ad2860938daeb0cd",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\": \"fips-overlay-v1\", \"version\": 2, \"endpoints\": [{\"transport\": \"udp\", \"addr\": \"45.0.0.11:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "73ddaa732acad8ed83a2d489699073263d66fcac214ddaf4f186c250eaf0bb71",
+     "pubkey": "8bcaaf2a63eecb57b26cb3c91866774800ed72d09bd4ffb845f4678f05d3f1b8",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1.5,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.0.12:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "d18150b5b9a4f40acf8ee504c13b570029699a00934659457a945fb2b4dd03cf",
+     "pubkey": "4789ddfc3ceb0100a883199787c1e7ac31342dc373b37b39c468bbe3e25a56ae",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":\"1\",\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.0.13:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4ab79403ce23212f433fd06c544ca20caaca31fbd1d0fc4d7dca0c0f6db1aed5",
+     "pubkey": "99de8780f2570aaccdded241a2bac47fe5c5a87ced546fdd58a8e6130fb97285",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "c1fa49e9e2506c152bd35be0c5af004a9a0918f0391635299e2bf1511e48a7a8",
+     "pubkey": "4ea1912c86a5d10c0ef7b650bd71fdde90e114efe358ade06e44474c84811ce2",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"tcp\",\"addr\":\"45.0.1.1:443\"},{\"transport\":\"udp\",\"addr\":\"45.0.1.1:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "c37100a766275749d9158501c9c196fb7aa15ce9afa2d6cc78ad9750ed5ed2b5",
+     "pubkey": "f77ddae73d7e7518bdc10368e93dedfa2ae14ec86edc3d0b189401db2147e690",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"192.168.0.2:2121\"},{\"transport\":\"udp\",\"addr\":\"45.0.1.2:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "904c840b820e89a6b097fb5f1b7f2298224f464bcea9c6b90258379917c49105",
+     "pubkey": "b0a85500132419c9343df38e6f33c60e7f73493082dfac088aa4dba2aaa394d5",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "e68d319a88333bcba50733ff49fc1bb6650fae1153be592ceda1438660e95f9c",
+     "pubkey": "eee9d8eec13da6463776dc2fce840eabed4f9f5f23aaae27b5f726323848c51e",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"100.128.0.1:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "8f07d8f1d0b973d1abb284937c227ba54732926471a2ce84d2f91a65eb6c085a",
+     "pubkey": "dedcb0fcc88f30cf77cdb0909a870ee049f1d028c9bfce7c8a3fe9337b90aaa4",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.1.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4daea871d85f4024fd3efb91e9f821f6dd79b867d12c0c3232ffb071804f4893",
+     "pubkey": "163a03a645ae9447ea9d1b01e90541ed7350f043a0e75f9003d4bb6da9c3cf5f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.2.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1am5a3mkp8knyvdmkmshuapqw40k5l86lyw42ufa47unrywzgc50qnqnpfh",
+     "npub17a7a4eea0e6330wpqd5wj00dlg4wznkgdmwr6zccjsqakg28u6gqnm3j4m",
+     "npub1f6seztyx5hgscrhhkegt6u0am6gwz980udv2mcrwg3r5epyprn3ql5mgel",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5",
+     "npub1kz592qqnysvujdpa7w8x7v7xpelhxjfsst06czy25nd6924rjn2se6wlx0"
+    ],
+    "scores": [
+     "57d57bbbff04134e191475b57c89ef1696f18e39e5508c3859cb3a1979565e11",
+     "63abc332579c62b03cc1b1775aa95d25c45365213b847e014e219de4b514615b",
+     "7aca268ada12bbccf4336f49d48c4b690c638740ce63fdbce04bf1f7eece7036",
+     "8881e8a5e2d98c87265f409c83dc56f5b2ffeb6abe64219a0d9ae9922dff1d19",
+     "c735ddd9aa0fdd99d1dabdede59f8c2b0d2468a5716026c6c1d510eafe55e272",
+     "d54a30e0c9b6ad674ac2e5b3e33f6e665da83dedea453834b4f190e5bfc4519f"
+    ],
+    "picks": [
+     "npub1am5a3mkp8knyvdmkmshuapqw40k5l86lyw42ufa47unrywzgc50qnqnpfh",
+     "npub17a7a4eea0e6330wpqd5wj00dlg4wznkgdmwr6zccjsqakg28u6gqnm3j4m"
+    ],
+    "tries": [
+     "npub1am5a3mkp8knyvdmkmshuapqw40k5l86lyw42ufa47unrywzgc50qnqnpfh",
+     "npub17a7a4eea0e6330wpqd5wj00dlg4wznkgdmwr6zccjsqakg28u6gqnm3j4m",
+     "npub1f6seztyx5hgscrhhkegt6u0am6gwz980udv2mcrwg3r5epyprn3ql5mgel",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5",
+     "npub1kz592qqnysvujdpa7w8x7v7xpelhxjfsst06czy25nd6924rjn2se6wlx0"
+    ],
+    "rejected": {
+     "npub12xxxjay3ga457upq426aw0fssqju942rlyexqxnekns4axwndghqwe350c": "content",
+     "npub1309272nram940vnvk0y3senhfqqw6uksn020lwz973nc7pwn7xuq2rrts3": "content",
+     "npub158uxm48hr3z4p3y2kavrjsk0q7frdflnu7k4uvusd29dwhep9seqjshdc8": "no_public_udp",
+     "npub15dwndyknl8qu2gt7e3x7mkkf8f5t9k9swjpwatg29kmpl2z8820sqfljwk": "no_public_udp",
+     "npub15nyg0qpcf5vk5va8phz5haslh4qtadkfywwppgyfdt5334mwcqws86m327": "expiration",
+     "npub18gcg932amhha0vyeayzfj8emnf3vflxzzcu52n0z0rrzjskcgsrs25eqp0": "no_public_udp",
+     "npub1f8w3wdwd73uz7v4nv5px5aq2sqzn824heedln32c5s79a6lw2fvqtfquqh": "no_public_udp",
+     "npub1g0dz26eyykzt89ph2twge2hd0d2r7xnkkmzhz9pxs4njyvwkws5qtl0r0f": "expiration",
+     "npub1g7yamlpuavqsp2yrrxtc0s084scngtwrwwehkwwydza78cj626hqs2s97h": "content",
+     "npub1hrrrnufpevhg9s6eg6km3wl2rckfmc9fecz2ke5qqswvkn783x5s4lfnkw": "no_public_udp",
+     "npub1hup3pe65zw7x2f4dmv47h27m377dsth4tx7ajxg5dfdlppugk4dsd3w42v": "no_public_udp",
+     "npub1hz5hhjfrl7m8wv7yf5c8g7dep9l3esk85x0wwx5j8cyr25l9ssesa4q6xs": "no_public_udp",
+     "npub1j7f7qed45ne483tt6gv37z8yg7spx5m85zd9e2kknlk09lzj0f5qesx8uu": "no_public_udp",
+     "npub1lq5gcfpxzwkztcxk90yky5vfwayragccjzzd3m3kzuqa2etwganql8c22y": "no_public_udp",
+     "npub1melgmm32dfza3wr0f5uv0jwk5vcggja6nxuakzat5kws9gk490qq4qmk5n": "d",
+     "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4": "self",
+     "npub1p2aex9ze8ch548f5y7mjn3q4208zta2v7vaxjnv9r2peyhvlhgfspmfpfl": "protocol",
+     "npub1pe4ek6rpqmrauywc55g343grdjxaurf4asy8hrjr9ysvy39s8ncq07mz67": "no_public_udp",
+     "npub1ps5jw93n3nwv7mpxyty754g9pz0gles68mdw5y3r8p9m2wew3xesj9v99h": "protocol",
+     "npub1qxw6gk3wkmvuwcsfa4a2ce0nn4ju7mfush5d4sfd984ys8enxsnqc7g7f5": "kind",
+     "npub1r40ny8jqj6rdvrgs6ldyjcjedpfegv8rqx0zrxq2rq74a6pf0s4s858n8e": "no_public_udp",
+     "npub1s5l5xmpshke5n7yfnh5shf9rdcq8804pgj5qndd8v8yfq0dpe26sfak5l3": "no_public_udp",
+     "npub1sg6rfw9kpnc00v89r5s5duyhc9g60tp4gxh5zpa43p0xs35dg5uq5e8vja": "no_public_udp",
+     "npub1txqdg8kq8d3uznzwzul4x7uep08hfxsqe4sm6ljru3dxgkz4ztxqmv4tvn": "no_public_udp",
+     "npub1w4pmca6806q7w7m38atmrk88dsut8yh8ax7026dd9psf8rdwkrxs46ggv4": "content",
+     "npub1wmujh79c37nfe75x9clwavkv95lsmpaksn4pxnundtmkmum8ujaqdk02xq": "no_public_udp",
+     "npub1xh2ljppvm0skcs3we7t67y38kdes7lfkmj9mxxyznt794dxxlk5sn95l27": "expiration",
+     "npub1xsm3p0jxwp430deawevrhnctpvsdm3v3v8lp8mcvj2avwgyju0lqcwvple": "no_public_udp",
+     "npub1zgemtym3tvp5f96xmhhqycy3ykrhhvpaa9v3vgdqgsnuc76d0fnsm9m0m5": "no_public_udp"
+    }
+   }
+  },
+  {
+   "name": "newest advert per author decides",
+   "note": "dup-a's newest advert is private, so dup-a is out even though an older one was fine; dup-b's newest is fine",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "fc64ca84d4f71521c32e550fcb528b25fef0d3299fb56a41201e8bb701f519dc",
+     "pubkey": "560d4a4f3a8c8d259cc553785db225889594811364d04ac9f858c236174dd56a",
+     "created_at": 1797499500,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "1a5bfe9a6a9afdf82e9010bfec98f2d69ba084355c6a414b122d23ecf2accdd3",
+     "pubkey": "560d4a4f3a8c8d259cc553785db225889594811364d04ac9f858c236174dd56a",
+     "created_at": 1797499900,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"192.168.5.5:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "b991fdc4fc8e8b872bc8dcfaca36a4812c89eb41dc36c314b28aad4426111f50",
+     "pubkey": "3c2d20157311da065b74078c50be5633d092b520ae9dc475aa4758a6deda676e",
+     "created_at": 1797499500,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"10.0.0.5:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "945cd7b274b73004062bc6ec3589dc75f112d4d28639525e562647ceca0e0141",
+     "pubkey": "3c2d20157311da065b74078c50be5633d092b520ae9dc475aa4758a6deda676e",
+     "created_at": 1797499900,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "8f07d8f1d0b973d1abb284937c227ba54732926471a2ce84d2f91a65eb6c085a",
+     "pubkey": "dedcb0fcc88f30cf77cdb0909a870ee049f1d028c9bfce7c8a3fe9337b90aaa4",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.1.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4daea871d85f4024fd3efb91e9f821f6dd79b867d12c0c3232ffb071804f4893",
+     "pubkey": "163a03a645ae9447ea9d1b01e90541ed7350f043a0e75f9003d4bb6da9c3cf5f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.2.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "b755c5e8c90497776740fda30263f0491ae8c7071bbc766e828bf8ba38246b99",
+     "pubkey": "6eda359220aad8ce93469ac332007e163931d6e0dfbec1df8048fc9d9e4b0dcd",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.3.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub18skjq9tnz8dqvkm5q7x9p0jkx0gf9dfq46wugad2gav2dhk6vahqcp3qf9",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5"
+    ],
+    "scores": [
+     "1624ca7a55f840e06b3ef299f5f70afedd4c5af6db3cc4c9b7bafd4ce3c20a6f",
+     "6004f3c1938039b8db427a1555a3d3c7103816c7542263f68f04340f889e5063",
+     "8881e8a5e2d98c87265f409c83dc56f5b2ffeb6abe64219a0d9ae9922dff1d19",
+     "c735ddd9aa0fdd99d1dabdede59f8c2b0d2468a5716026c6c1d510eafe55e272"
+    ],
+    "picks": [
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub18skjq9tnz8dqvkm5q7x9p0jkx0gf9dfq46wugad2gav2dhk6vahqcp3qf9"
+    ],
+    "tries": [
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub18skjq9tnz8dqvkm5q7x9p0jkx0gf9dfq46wugad2gav2dhk6vahqcp3qf9",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5"
+    ],
+    "rejected": {
+     "npub12cx55ne63jxjt8x92du9mv393z2efqgnvngy4j0ctrprv96d644qtt944d": "no_public_udp"
+    }
+   }
+  },
+  {
+   "name": "same created_at: lowest event id wins",
+   "note": "NIP-01 tie rule; the advert with the lower id decides the author",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "9cec036e4cb5adc924ce34abd037f28f2ea89bc8d070d08ae094b10202f480a2",
+     "pubkey": "e790654be74c61b7fca68380e81ce55e5381bf9ad6c8eaa9b9f92ee1840c797c",
+     "created_at": 1797499900,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"10.9.9.9:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "aeb64df0c1c5f74b8dbc7e2e6dd1d7f50dcac5df435d3f5c4637c2b830cd8fa7",
+     "pubkey": "e790654be74c61b7fca68380e81ce55e5381bf9ad6c8eaa9b9f92ee1840c797c",
+     "created_at": 1797499900,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "8f07d8f1d0b973d1abb284937c227ba54732926471a2ce84d2f91a65eb6c085a",
+     "pubkey": "dedcb0fcc88f30cf77cdb0909a870ee049f1d028c9bfce7c8a3fe9337b90aaa4",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.1.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4daea871d85f4024fd3efb91e9f821f6dd79b867d12c0c3232ffb071804f4893",
+     "pubkey": "163a03a645ae9447ea9d1b01e90541ed7350f043a0e75f9003d4bb6da9c3cf5f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.2.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5"
+    ],
+    "scores": [
+     "8881e8a5e2d98c87265f409c83dc56f5b2ffeb6abe64219a0d9ae9922dff1d19",
+     "c735ddd9aa0fdd99d1dabdede59f8c2b0d2468a5716026c6c1d510eafe55e272"
+    ],
+    "picks": [
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5"
+    ],
+    "tries": [
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5"
+    ],
+    "rejected": {
+     "npub1u7gx2jl8f3sm0l9xswqws889tefcr0u66myw42delyhwrpqv097qh3vka0": "no_public_udp"
+    }
+   }
+  },
+  {
+   "name": "skip list",
+   "note": "the top two are skipped (failed in the last 10 min), so the next ones are tried; order itself is unchanged",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [
+    "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+    "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv"
+   ],
+   "adverts": [
+    {
+     "id": "8f07d8f1d0b973d1abb284937c227ba54732926471a2ce84d2f91a65eb6c085a",
+     "pubkey": "dedcb0fcc88f30cf77cdb0909a870ee049f1d028c9bfce7c8a3fe9337b90aaa4",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.1.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "4daea871d85f4024fd3efb91e9f821f6dd79b867d12c0c3232ffb071804f4893",
+     "pubkey": "163a03a645ae9447ea9d1b01e90541ed7350f043a0e75f9003d4bb6da9c3cf5f",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.2.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "b755c5e8c90497776740fda30263f0491ae8c7071bbc766e828bf8ba38246b99",
+     "pubkey": "6eda359220aad8ce93469ac332007e163931d6e0dfbec1df8048fc9d9e4b0dcd",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.3.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "31bac8a0cf962f9cbbecea463c4b818abc7db9fed8d19e37d1fa882f3a9b7d73",
+     "pubkey": "5fff26123a3127705c10d14bda5a6c7458c59393fd2f8204a6b9f87e0f52c8d0",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.4.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "7a603797f36c9a1cfa96cd8793fd5fa6eb528a59e3ba47145823b486229e20bc",
+     "pubkey": "837647c767a8378f8cf1c065a961405897a5540d8ae0bf6fdd4789fc10824cbf",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.5.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "71a1222ae99efebcca7a1c235749620187802f2bed6190aac288e85967386c20",
+     "pubkey": "db694b8557290672b7979ce7823ee5b3ce549fbe2feff92509af487a508a0eaa",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.6.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "78fe005900cc1c08ebb2cc13cec13af6e9d9eaaa68d5d95658de81186a6073e2",
+     "pubkey": "7eded934eb57621d052fd7e735dd29d90330f0e130453a0befe479cde3f4b495",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.7.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "d03f6877b43895cce79c6d6aa1e7f1198299736246926608f14f1bb71f244760",
+     "pubkey": "53a844f3bce322b1356c556dfffeda8449b5dc4abd27a344a48390450e37bf7c",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.8.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1sdmy03m84qmclr83cpj6jc2qtzt624qd3tst7m7ag7ylcyyzfjlsurq7aw",
+     "npub12w5yfuauuv3tzdtv24klllk6s3ymthz2h5n6x39yswgy2r3hha7qdjewgv",
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1tlljvy36xynhqhqs699a5knvw3vvtyunl5hcyp9xh8u8ur6jergqefcxgh",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5",
+     "npub10m0djd8t2a3p6pf06lnnthffmypnpu8pxpzn5zl0u3uumcl5kj2svgahh5"
+    ],
+    "scores": [
+     "08c9b0ad78382a33ee73b2100a3076ab70f6d826022529b322f08b3005cbd83d",
+     "1437637e58b27761864c73c8a5c007be00c8e83e365fde1c4cbd96445b4adb33",
+     "1624ca7a55f840e06b3ef299f5f70afedd4c5af6db3cc4c9b7bafd4ce3c20a6f",
+     "4e703c3091f57e7b531494325472987a8272bf88006718e28529e0bebacfa501",
+     "8881e8a5e2d98c87265f409c83dc56f5b2ffeb6abe64219a0d9ae9922dff1d19",
+     "c6061d8fdb53e7c574b9ea381c1871436092442d3157403bb00c3b8a77771ea7",
+     "c735ddd9aa0fdd99d1dabdede59f8c2b0d2468a5716026c6c1d510eafe55e272",
+     "c976115abe7b08e3281aa03321553f99e19d8baf92879fd103b33a5d0f6a353d"
+    ],
+    "picks": [
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy"
+    ],
+    "tries": [
+     "npub1dmdrty3q4tvvay6xntpnyqr7zcunr4hqm7lvrhuqfr7fm8jtphxsxwz4n4",
+     "npub1md55hp2h9yr89duhnnncy0h9k089f8a79lhljfgf4ay855y2p64qvdxnsy",
+     "npub1mmwtplxg3ucv7a7dkzgf4pcwupylr5pgexluuly28l5nx7us42jqqcrt79",
+     "npub1tlljvy36xynhqhqs699a5knvw3vvtyunl5hcyp9xh8u8ur6jergqefcxgh",
+     "npub1zcaq8fj9462y065arvq7jp2pa4e4puzr5rn4lyqr6jakm2wrea0sn35jg5",
+     "npub10m0djd8t2a3p6pf06lnnthffmypnpu8pxpzn5zl0u3uumcl5kj2svgahh5"
+    ],
+    "rejected": {}
+   }
+  },
+  {
+   "name": "try at most six",
+   "note": "ten candidates; tries stops at six",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "678c54c1df7b865869d5fcb6666fa2194c1e640579e534913d84210f4d9c1f3f",
+     "pubkey": "549be64cfe1a4f2c0bf5b677ef36e1de09d7051c7d222a15b8cb402706cb5e03",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.100.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "c067283ff44095bc6087af995c7becec41aaf918787040a236968b1b12c64408",
+     "pubkey": "a2176f6002f42bfe81ed538f176e896780a468d7109558b9b14a9b4a140e3f84",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.101.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "2e224c7579aab30b2736718c0a550afad2192104a29482935c39953ff0c70c6b",
+     "pubkey": "90d4c8df44eae09fd56c61370e49470eec07aa46f8d002410e1c2fe0ef061afd",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.102.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "e78ff8c237a941ee3b5d3f9c449a7f41913dcd3c7f3379489f749a84515e84f8",
+     "pubkey": "601b3dd281dc3d5a9f71873c57f696e06517d7b98d3768626ea3286de599a1d6",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.103.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "22717ef75eda510a3f0a865c1731ef1eb47d0266731417b8ffd5cf5c13577f8d",
+     "pubkey": "b41e803f34468860791df290f99251807bc03adfda0a149b09a4ae425200d582",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.104.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "442f1969b16df48235ef2aec2db70983beeea813ebc264b251413711c52e729c",
+     "pubkey": "d573a5fba54ef2624ab72f09d890abcf93f85b84d617dd830c755bb46816de02",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.105.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "53dcca9c1224b770339fb08880629ad2efe1712ccfeba6e26f24665a1b7aa247",
+     "pubkey": "06e589fd4a56ded75b19ceaab68a43e9bbad8336b1d6ff17e5a70f604916fe50",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.106.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "e70bcd4a5f8e89cca9eb989a92aaa8834fed408cdf71ac204496b84fa13c12c8",
+     "pubkey": "00c04331812ebc50e5255e5f98191bc5cb2645c284c34269fa7daefa30ef78d2",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.107.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "ef908c7792d4c5f554bbd5e9499b0123dacdc774b97dddb47e2094a5ca8aee15",
+     "pubkey": "92ff0d71232012a6a570b4bc9f240f447ab355a799a3131ad51b84c38179ac05",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.108.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "70359aaac3ee16258a0ec3f1577026a377eeb55663ead20ef08b45bd841ea962",
+     "pubkey": "a60ab22fb04bd2f42dbab797337bc80f346400f34ad88d30dbd33042b2d3e880",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"45.0.109.7:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [
+     "npub1qmjcnl222m0dwkcee64tdzjraxa6mqekk8t079l95u8kqjgklegqlm3442",
+     "npub15gtk7cqz7s4laq0d2w83wm5fv7q2g6xhzz243wd3f2d559qw87zqf0rp9r",
+     "npub12jd7vn87rf8jczl4kem77dhpmcyawpgu053z59dcedqzwpkttcpsyqpurs",
+     "npub1jr2v3h6yatsfl4tvvymsuj28pmkq02jxlrgqysgwrsh7pmcxrt7s4j6lvt",
+     "npub1ks0gq0e5g6yxq7ga72g0nyj3spauqwklmg9pfxcf5jhyy5sq6kpqewmcek",
+     "npub1qrqyxvvp9679pef9te0esxgmch9jv3wzsnp5y6060kh05v800rfqf8kxve",
+     "npub164e6t7a9fmexyj4h9uya3y9te7flskuy6ctamqcvw4dmg6qkmcpqkh35au",
+     "npub15c9tytasf0f0gtd6k7tnx77gpu6xgq8nftvg6vxm6vcy9vknazqq439slr",
+     "npub1vqdnm55pms7448m3su790a5kupj304ae35mkscnw5v5xmeve58tqcsha8z",
+     "npub1jtls6ufryqf2dftskj7f7fq0g3atx4d8nx33xxk4rwzv8qte4szsv42h27"
+    ],
+    "scores": [
+     "2b6e44fbcfc43affb41b0926b01acf3cba6b628b2bea179f76948afaac13353a",
+     "2e707f38670dbcaf7c2489f3aef5e802d901013d3a731dcc7e5eede7b02b3ba9",
+     "3f35d392f110f8d0f3212af539164fd44611fcf1104eefc57b5ec61f1b012ed0",
+     "644fefbf511e842eb376544178c46a51fa4d876c3ccba081a1a97186fdb3e0db",
+     "7da1697439ea547185c9c75668b4c6cf53498cd1419a6157f7d099a450ed53db",
+     "8e651d13e1361b7471addb53fc3b25d442bfcfba14020366c23268567dc8b947",
+     "bbe391a69dbde817c3fbd3e12d29c83d470527f10d4fff3ad3643aca14283834",
+     "ceedd192f677b7ce66232c6577d7e4c50ff2b0ca45248f967cb888b6d66adffc",
+     "dc3f24d28b2cf4ecfe7ee31bdcc20a35f7ed141ed7a2ced31359a1fa4aec0dfc",
+     "faa866a126f1d36c030352f4a87c0761f30e23efa19468cd37af4e22d9612b40"
+    ],
+    "picks": [
+     "npub1qmjcnl222m0dwkcee64tdzjraxa6mqekk8t079l95u8kqjgklegqlm3442",
+     "npub15gtk7cqz7s4laq0d2w83wm5fv7q2g6xhzz243wd3f2d559qw87zqf0rp9r"
+    ],
+    "tries": [
+     "npub1qmjcnl222m0dwkcee64tdzjraxa6mqekk8t079l95u8kqjgklegqlm3442",
+     "npub15gtk7cqz7s4laq0d2w83wm5fv7q2g6xhzz243wd3f2d559qw87zqf0rp9r",
+     "npub12jd7vn87rf8jczl4kem77dhpmcyawpgu053z59dcedqzwpkttcpsyqpurs",
+     "npub1jr2v3h6yatsfl4tvvymsuj28pmkq02jxlrgqysgwrsh7pmcxrt7s4j6lvt",
+     "npub1ks0gq0e5g6yxq7ga72g0nyj3spauqwklmg9pfxcf5jhyy5sq6kpqewmcek",
+     "npub1qrqyxvvp9679pef9te0esxgmch9jv3wzsnp5y6060kh05v800rfqf8kxve"
+    ],
+    "rejected": {}
+   }
+  },
+  {
+   "name": "nothing usable",
+   "note": "no candidate: the app says it can't find a meeting node",
+   "self": "npub1n80g0q8j2u92enw76fq69wky0ljut2rua42xlh2c4rnpxraew2zscrzqd4",
+   "now": 1797500000,
+   "skip": [],
+   "adverts": [
+    {
+     "id": "1b186227fb19078f593b6a9bccfcdb8a1971af6b820a1f1bab1b9f5ef98c3c38",
+     "pubkey": "a4c88780384d196a33a70dc54bf61fbd40beb6c9239c10a0896ae918d76ec01d",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797500000"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "58e73bcfe6ffcc23b542ecd0d246eccf061b506f108bff1a23a8e1d12e3451eb",
+     "pubkey": "35d5f9042cdbe16c422ecf97af1227b3730f7d36dc8bb318829afc5ab4c6fda9",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "ce91d4f387ec2e05758ae5228f855b1adea532aff4a667f64c686ad1207baee6",
+     "pubkey": "43da256b242584b3943752dc8caaed7b543f1a76b6c571142685672231d67428",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "soon"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"203.0.114.10:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "8136600a29fc02eab5d125fda37054e5ebb010e0f60400dee99d478a5af38a8c",
+     "pubkey": "823434b8b60cf0f7b0e51d2146f097c151a7ac3541af4107b5885e68468d4538",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"10.1.2.3:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "id": "872fd724e08c234db80879ba62ac56575d5b2e5707303f1f4f771f5c3a0c6358",
+     "pubkey": "343710be46706b17b73d76583bcf0b0b20ddc59161fe13ef0c92bac72092e3fe",
+     "created_at": 1797499940,
+     "kind": 37195,
+     "tags": [
+      [
+       "d",
+       "fips-overlay-v1"
+      ],
+      [
+       "protocol",
+       "fips-overlay-v1"
+      ],
+      [
+       "version",
+       "1"
+      ],
+      [
+       "expiration",
+       "1797503600"
+      ]
+     ],
+     "content": "{\"identifier\":\"fips-overlay-v1\",\"version\":1,\"endpoints\":[{\"transport\":\"udp\",\"addr\":\"172.20.0.5:2121\"}]}",
+     "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "expect": {
+    "order": [],
+    "scores": [],
+    "picks": [],
+    "tries": [],
+    "rejected": {
+     "npub15nyg0qpcf5vk5va8phz5haslh4qtadkfywwppgyfdt5334mwcqws86m327": "expiration",
+     "npub1g0dz26eyykzt89ph2twge2hd0d2r7xnkkmzhz9pxs4njyvwkws5qtl0r0f": "expiration",
+     "npub1sg6rfw9kpnc00v89r5s5duyhc9g60tp4gxh5zpa43p0xs35dg5uq5e8vja": "no_public_udp",
+     "npub1xh2ljppvm0skcs3we7t67y38kdes7lfkmj9mxxyznt794dxxlk5sn95l27": "expiration",
+     "npub1xsm3p0jxwp430deawevrhnctpvsdm3v3v8lp8mcvj2avwgyju0lqcwvple": "no_public_udp"
+    }
+   }
+  }
+ ]
+}

@@ -21,8 +21,10 @@ with no Nostr relay. This directory builds the native library behind it,
   refuses to start if it equals any account or signer key. The nsec of an
   account never reaches this library. Relays → FIPS bunker → *Turn off and
   forget node key* deletes it.
-- **Nostr is off.** The node publishes no advert, opens no relay connection
-  and does no Nostr rendezvous. `src/lib.rs` accepts only `public_seeds`,
+- **Nostr is read only.** The node publishes no advert and does no Nostr
+  rendezvous; its own Nostr stays off. `src/meet.rs` reads public node
+  adverts with a keyless client to pick meeting nodes (`meet/1`).
+  `src/lib.rs` accepts only `public_seeds`,
   `udp_bind` and `udp_port` from the app; any other option is refused.
 
 ## How mesh traffic reaches the door
@@ -56,12 +58,15 @@ client (e.g. Nostr Vault)                 Amber's process
 
 ## Ports and NAT
 
-- **Production: dial out only.** With `public_seeds` the node dials the
-  public FIPS seeds (`fips1.iris.to:51820`, `fips2.iris.to:51820`) over UDP
-  from an ephemeral port (`outbound_only: true`). It opens no listening UDP
-  port, needs no port forward or UPnP, and works behind NAT as long as
-  outbound UDP is allowed. Clients reach the node by its npub through the
-  seeds.
+- **Production: dial out only.** With `public_seeds` the node finds
+  meeting nodes with `meet/1` (`src/meet.rs`, fips-signer-kit
+  `docs/MEET.md`) and keeps 2 links to them over UDP from an ephemeral port
+  (`outbound_only: true`). It opens no listening UDP port, needs no port
+  forward or UPnP, and works behind NAT as long as outbound UDP is allowed.
+  Clients reach the node by its npub through those nodes. Heartbeat 10 s,
+  session idle 900 s.
+- **Live check:** `cargo test -- --ignored live` starts a node on the host
+  and waits for meeting-node links.
 - **Tests: loopback only.** A debug build can bind UDP to `127.0.0.1:<port>`
   (`files/fips_test_udp`) so a client on the same device dials it directly;
   the link then also carries `fips_addr=127.0.0.1:<port>`.
@@ -75,7 +80,7 @@ Prerequisites: rustup (the compiler is pinned in `rust-toolchain.toml`,
 
 ```sh
 cd tools/fips
-cargo test                 # bridge, config and stack tests on the host
+cargo test                 # bridge, config, meet/1 vectors and stack tests on the host
 ./build.sh arm64-v8a       # or no argument for every ABI
 shasum -a 256 ../../app/src/fips/jniLibs/arm64-v8a/libamber_fips.so
 ```
@@ -87,7 +92,7 @@ target`) on macOS (arm64) gave the same file:
 
 | ABI | sha256 |
 | --- | --- |
-| arm64-v8a | `dce873ef465fa886abd10af0acc8b2fbd57a2bf7d5e74701528ae594fcf3587a` |
+| arm64-v8a | `c5c04ff4b6f9263bdf28eec52e165ccf5156acfdb0c0a8a85b82a2abf86d0fac` |
 
 Only `arm64-v8a` is committed. On other ABIs the FIPS option is hidden until
 `build.sh` is run for them.

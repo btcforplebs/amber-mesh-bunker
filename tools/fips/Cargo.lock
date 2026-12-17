@@ -32,12 +32,15 @@ name = "amber-fips"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bech32 0.12.0",
  "fips-mesh",
  "getrandom 0.3.4",
  "jni",
+ "nostr-sdk",
  "serde",
  "serde_json",
  "serde_yaml",
+ "sha2 0.11.3",
  "smoltcp",
  "socket2",
  "tokio",
