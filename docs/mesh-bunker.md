@@ -9,9 +9,11 @@ before, and the new code stays off until a user turns it on.
 ## Why
 
 A relay bunker needs a relay that both sides can reach. That relay sees who
-talks to whom and when, and if it goes down, signing stops. With FIPS, the
-phone and the client reach each other directly by public key, so no third
-party carries or times the requests.
+talks to whom and when, and if it goes down, signing stops. With FIPS, no
+Nostr relay sees the request. Mesh nodes on the route (today the public
+seeds, because Amber's node dials out only and peers with nothing else)
+forward encrypted packets: they can't read the request, but they can see
+that two nodes talk, when, and how much.
 [Nostr Vault](https://github.com/btcforplebs/nostr-vault) on Android already
 signs in with these links, and Clave on iOS does the same thing.
 
@@ -84,15 +86,22 @@ client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──�
 - `REQ` only for kind 24133 replies to keys that aren't signer keys, and a
   reply is delivered only to a connection that proved it holds that key: a
   fresh (60 s), verified, never-seen request signed by it.
-- Clients paired through the door, or that just passed the connect secret,
-  keep their connections (at most 2 each). Strangers share 8 unproven slots
-  that expire after 120 s, and connections that proved no key are evicted
-  first.
+- Clients paired through the door keep their connections (at most 2 each).
+  A client whose connect just passed the secret check is protected the same
+  way for 10 minutes, so strangers can't push it out while the user
+  approves; if approval takes longer, it falls back to an unproven slot.
+- Strangers share 8 unproven slots that expire after 120 s. Connections that
+  proved no key are evicted first, but that alone doesn't protect a pairing
+  client (anyone can sign with a throwaway key); the 10-minute protection
+  above does.
 - No total serve cap, so a stranger can't switch sharing off. Each visitor
   is limited to 256 MiB per sharing session, and a watcher shares the door
   again if sharing ever stops.
-- Client icons from a connect through the door are not fetched, and the
-  door token is redacted from logcat, the in-app log and *Share logs*.
+- Client icons from a connect through the door are not fetched. The door
+  token is redacted from logcat, from new rows in the in-app log, from the
+  log view and from *Share logs*. Rows saved before the redaction was added
+  keep it in the log database, but the log view and *Share logs* still hide
+  it.
 
 ## Rebuilding the native library
 
