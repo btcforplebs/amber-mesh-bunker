@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
 sealed interface FipsDoorVerdict {
-    data class Pass(val provenSender: String?) : FipsDoorVerdict
+    data class Pass(val provenSender: String?, val keyHolder: String? = provenSender) : FipsDoorVerdict
 
     data class Refuse(val reply: String, val closeConnection: Boolean = false) : FipsDoorVerdict
 }
@@ -23,7 +23,8 @@ class FipsDoorPolicy(
     private val doorPairedSenders: () -> Set<String>,
     private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
 ) {
-    private val provingIds = LinkedHashMap<String, Long>()
+    private val pairedIds = LinkedHashMap<String, Long>()
+    private val strangerIds = LinkedHashMap<String, Long>()
 
     fun judgeMeshCommand(text: String): FipsDoorVerdict {
         if (text.length > MAX_MESH_MESSAGE_CHARS) return FipsDoorVerdict.Refuse(notice("blocked: message too large"), closeConnection = true)
@@ -41,7 +42,9 @@ class FipsDoorPolicy(
         val node = command.getOrNull(1).asJsonObjectOrNull() ?: return FipsDoorVerdict.Pass(null)
         val event = Event.fromJsonOrNull(node.toString()) ?: return FipsDoorVerdict.Pass(null)
         if (event.kind != NIP46_KIND || !addressedOnlyToSigners(event)) return FipsDoorVerdict.Refuse(ok(event.id, "blocked"))
-        return FipsDoorVerdict.Pass(provenSenderOf(event))
+        val paired = event.pubKey in doorPairedSenders()
+        val keyHolder = freshSignerOf(event, if (paired) pairedIds else strangerIds)
+        return FipsDoorVerdict.Pass(keyHolder?.takeIf { paired }, keyHolder)
     }
 
     private fun addressedOnlyToSigners(event: Event): Boolean {
@@ -51,25 +54,24 @@ class FipsDoorPolicy(
         return pTags.all { it.size > 1 && it[1] in signers }
     }
 
-    private fun provenSenderOf(event: Event): String? {
-        if (event.pubKey !in doorPairedSenders()) return null
+    private fun freshSignerOf(event: Event, seenIds: LinkedHashMap<String, Long>): String? {
         val now = nowSeconds()
         if (abs(now - event.createdAt) > PROOF_WINDOW_SECONDS) return null
         if (!event.verify()) return null
-        return event.pubKey.takeIf { firstSightingOf(event.id, now) }
+        return event.pubKey.takeIf { firstSightingOf(seenIds, event.id, now) }
     }
 
     @Synchronized
-    private fun firstSightingOf(id: String, now: Long): Boolean {
-        val oldest = provingIds.entries.iterator()
+    private fun firstSightingOf(seenIds: LinkedHashMap<String, Long>, id: String, now: Long): Boolean {
+        val oldest = seenIds.entries.iterator()
         while (oldest.hasNext()) {
             val entry = oldest.next()
             val stillInWindow = entry.value >= now - 2 * PROOF_WINDOW_SECONDS
-            if (stillInWindow && provingIds.size < MAX_REMEMBERED_IDS) break
+            if (stillInWindow && seenIds.size < MAX_REMEMBERED_IDS) break
             oldest.remove()
         }
-        if (id in provingIds) return false
-        provingIds[id] = now
+        if (id in seenIds) return false
+        seenIds[id] = now
         return true
     }
 

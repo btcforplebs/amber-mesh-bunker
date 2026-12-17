@@ -58,6 +58,7 @@ class FipsBunker(
             logger = logger,
             policy = FipsDoorPolicy(::signerKeys, doorPairedSenders::get),
             approvedSenders = pairedSenders::get,
+            pairedSenders = doorPairedSenders::get,
             innerPath = doorRelayUrl()?.let { java.net.URI(it.url).rawPath } ?: "/${keys.doorToken}",
             tagThread = { if (TrafficStats.getThreadStatsTag() == -1) TrafficStats.setThreadStatsTag(DOOR_SOCKET_STATS_TAG) },
         )
@@ -99,6 +100,10 @@ class FipsBunker(
             mutableState.value = FipsBunkerState()
         }
         relayClient.resetRelayConnections("FIPS bunker node key forgotten")
+    }
+
+    fun vouchForClientThatPassedTheConnectSecret(clientKey: String) {
+        if (mutableState.value.running) door.vouchFor(clientKey)
     }
 
     fun bunkerUri(signerPubKey: String, secret: String): String? {
@@ -223,7 +228,7 @@ class FipsBunker(
         const val DEBUG_DOOR_PORT = 7788
         const val BENCHMARK_DOOR_PORT = 7789
         const val TEST_ADDRESS_FILE = "fips_test_udp"
-        private const val REFRESH_MS = 10_000L
+        private const val REFRESH_MS = 3_000L
         private const val WATCH_INTERVAL_MS = 15_000L
         private const val NPUB_LOG_CHARS = 12
         private const val DOOR_SOCKET_STATS_TAG = 0x0002

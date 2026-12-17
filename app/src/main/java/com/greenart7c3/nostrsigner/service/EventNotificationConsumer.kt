@@ -29,6 +29,7 @@ import com.greenart7c3.nostrsigner.Amber
 import com.greenart7c3.nostrsigner.AmberLog
 import com.greenart7c3.nostrsigner.SavedAccounts
 import com.greenart7c3.nostrsigner.common.EncryptionType
+import com.greenart7c3.nostrsigner.common.SignerType
 import com.greenart7c3.nostrsigner.common.nip46SignerType
 import com.greenart7c3.nostrsigner.common.nip46StaleReason
 import com.greenart7c3.nostrsigner.common.relays.SenderRateLimiter
@@ -65,6 +66,7 @@ class EventNotificationConsumer(
     private val scope: CoroutineScope,
     private val notificationCache: LruCache<String, Long>,
     private val bunkerResponder: BunkerResponder,
+    private val onFipsClientPassedConnect: (String) -> Unit = {},
     private val onConnectionsChanged: suspend () -> Unit,
 ) {
     internal fun saveLog(
@@ -284,6 +286,7 @@ class EventNotificationConsumer(
         val admission = Nip46RequestAdmission(services)
         val params = admission.readParams(acc, unverified, type, relay) ?: return
         val admitted = admission.admit(event, acc, unverified, type, params, relay) ?: return
+        if (type == SignerType.CONNECT && FipsBunker.isDoorRelay(relay)) onFipsClientPassedConnect(event.pubKey)
         Nip46AdmittedRequests(applicationContext, services, ::notificationManager, onConnectionsChanged).answer(admitted, params.pubKey, relay.url)
     }
 

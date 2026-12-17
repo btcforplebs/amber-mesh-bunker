@@ -35,11 +35,13 @@ class FipsDoorServerTest {
     private val signerKey = KeyPair()
     private val client = KeyPair()
     private val signer = signerKey.pubKey.toHexKey()
+    private val paired = mutableSetOf(client.pubKey.toHexKey())
     private val door = FipsDoorServer(
         logger = SilentLogger,
-        policy = FipsDoorPolicy(signerKeys = { setOf(signer) }, doorPairedSenders = { setOf(client.pubKey.toHexKey()) }),
+        policy = FipsDoorPolicy(signerKeys = { setOf(signer) }, doorPairedSenders = { paired.toSet() }),
         approvedSenders = { setOf(client.pubKey.toHexKey()) },
         innerPath = INNER_PATH,
+        pairedSenders = { paired.toSet() },
     )
     private val sockets = mutableListOf<Socket>()
 
@@ -118,13 +120,13 @@ class FipsDoorServerTest {
         true
     }
 
-    private fun freshRequest(): String {
-        val event: Event = NostrSignerInternal(client).signerSync.sign(TimeUtils.now(), 24133, arrayOf(arrayOf("p", signer)), java.util.UUID.randomUUID().toString())
+    private fun freshRequest(from: KeyPair = client): String {
+        val event: Event = NostrSignerInternal(from).signerSync.sign(TimeUtils.now(), 24133, arrayOf(arrayOf("p", signer)), java.util.UUID.randomUUID().toString())
         return "[\"EVENT\",${event.toJson()}]"
     }
 
-    private fun Socket.proveWithAFreshRequest() {
-        sendText(freshRequest())
+    private fun Socket.proveWithAFreshRequest(from: KeyPair = client) {
+        sendText(freshRequest(from))
         assertTrue(generateSequence<String> { nextText() }.first().startsWith("[\"OK\""))
     }
 
@@ -175,6 +177,56 @@ class FipsDoorServerTest {
     fun theDoorUrlKeepsItsTokenPathWhenNormalized() {
         val url = RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:7788$INNER_PATH")
         assertEquals(INNER_PATH, java.net.URI(url!!.url).rawPath)
+    }
+
+    private fun Socket.subscribeToRepliesFor(key: String) {
+        sendText("[\"REQ\",\"replies\",{\"kinds\":[24133],\"#p\":[\"$key\"]}]")
+        assertTrue(generateSequence<String> { nextText() }.first().contains("EOSE"))
+    }
+
+    private fun Socket.receivesAReplyWithin(): Boolean = try {
+        generateSequence<String> { nextText() }.any { it.startsWith("[\"EVENT\",\"replies\"") }
+    } catch (_: SocketTimeoutException) {
+        false
+    }
+
+    private fun publishReplyTo(key: String) {
+        val reply: Event = NostrSignerInternal(signerKey).signerSync.sign(TimeUtils.now(), 24133, arrayOf(arrayOf("p", key)), java.util.UUID.randomUUID().toString())
+        upgraded(door.innerPort, INNER_PATH).apply {
+            sendText("[\"EVENT\",${reply.toJson()}]")
+            assertTrue(generateSequence<String> { nextText() }.first().startsWith("[\"OK\""))
+        }
+    }
+
+    @Test
+    fun aMeshStrangerSubscribedToAClientsRepliesGetsNoneOfThem() {
+        val clientKey = client.pubKey.toHexKey()
+        val stranger = meshClient().apply { subscribeToRepliesFor(clientKey) }
+        val owner = meshClient().apply {
+            proveWithAFreshRequest()
+            subscribeToRepliesFor(clientKey)
+        }
+        publishReplyTo(clientKey)
+        assertTrue(owner.receivesAReplyWithin())
+        assertFalse(stranger.receivesAReplyWithin())
+        assertFalse(meshClient().apply { subscribeToRepliesFor(clientKey) }.receivesAReplyWithin())
+    }
+
+    @Test
+    fun aClientThatPassedTheConnectSecretIsNotEvictedWhilePairing() {
+        paired.clear()
+        val pairing = meshClient().apply { proveWithAFreshRequest() }
+        door.vouchFor(client.pubKey.toHexKey())
+        repeat(2 * FipsDoorServer.MAX_UNPROVEN) { meshClient().apply { proveWithAFreshRequest(KeyPair()) } }
+        assertFalse(pairing.isCut())
+    }
+
+    @Test
+    fun strangersThatSentNothingAreEvictedBeforeAClientThatSignedARequest() {
+        paired.clear()
+        val signedIn = meshClient().apply { proveWithAFreshRequest() }
+        repeat(2 * FipsDoorServer.MAX_UNPROVEN) { meshClient() }
+        assertFalse(signedIn.isCut())
     }
 
     private companion object {

@@ -44,7 +44,7 @@ class FipsDoorPolicyTest {
     @Test
     fun aStrangerRequestToTheSignerPassesWithoutProof() {
         val verdict = policy.judgeMeshCommand(eventCommand(event(stranger, 24133, signer)))
-        assertEquals(FipsDoorVerdict.Pass(null), verdict)
+        assertEquals(FipsDoorVerdict.Pass(null, keyHolder = stranger.pubKey.toHexKey()), verdict)
     }
 
     @Test
@@ -79,7 +79,7 @@ class FipsDoorPolicyTest {
     @Test
     fun anAppPairedOverRelaysDoesNotProveAMeshConnection() {
         val relayOnly = FipsDoorPolicy(signerKeys = { setOf(signer) }, doorPairedSenders = { emptySet() }, nowSeconds = { now })
-        assertEquals(FipsDoorVerdict.Pass(null), relayOnly.judgeMeshCommand(eventCommand(event(client, 24133, signer))))
+        assertEquals(FipsDoorVerdict.Pass(null, keyHolder = client.pubKey.toHexKey()), relayOnly.judgeMeshCommand(eventCommand(event(client, 24133, signer))))
     }
 
     @Test

@@ -57,9 +57,10 @@ class NotificationSubscription(
     private val notificationCache: LruCache<String, Long>,
     bunkerResponder: BunkerResponder,
     private val ensureConnected: () -> Unit = {},
+    onFipsClientPassedConnect: (String) -> Unit = {},
 ) : RelayConnectionListener {
     private val eventNotificationConsumer =
-        EventNotificationConsumer(appContext, settingsStore, accountRepository, scope, notificationCache, bunkerResponder) { updateFilter() }
+        EventNotificationConsumer(appContext, settingsStore, accountRepository, scope, notificationCache, bunkerResponder, onFipsClientPassedConnect) { updateFilter() }
 
     private val subIds = ConcurrentHashMap<String, String>()
     private val refreshMutex = Mutex()

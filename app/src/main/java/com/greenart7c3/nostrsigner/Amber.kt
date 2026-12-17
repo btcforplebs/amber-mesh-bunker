@@ -200,6 +200,7 @@ class Amber :
             scope = applicationIOScope,
             notificationCache = notificationCache,
             ensureConnected = relayClient::ensureConnected,
+            onFipsClientPassedConnect = { fipsBunker.vouchForClientThatPassedTheConnectSecret(it) },
         )
     }
 

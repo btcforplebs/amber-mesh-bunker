@@ -1,5 +1,8 @@
 package com.greenart7c3.nostrsigner.fips
 
+import com.greenart7c3.nostrsigner.common.AmberJson
+import com.greenart7c3.nostrsigner.common.asJsonArrayOrNull
+import com.greenart7c3.nostrsigner.common.asJsonObjectOrNull
 import com.greenart7c3.nostrsigner.common.relays.LocalRelayCommandHandler
 import com.greenart7c3.nostrsigner.common.relays.LocalRelayEventStore
 import com.greenart7c3.nostrsigner.common.relays.LocalRelayHandshakeResult
@@ -8,6 +11,7 @@ import com.greenart7c3.nostrsigner.common.relays.LocalRelayProtocolError
 import com.greenart7c3.nostrsigner.common.relays.LocalRelayServer
 import com.greenart7c3.nostrsigner.common.relays.LocalRelayStoredEvent
 import com.greenart7c3.nostrsigner.common.relays.LocalRelayWire
+import com.greenart7c3.nostrsigner.common.stringValueOrNull
 import java.io.BufferedOutputStream
 import java.io.EOFException
 import java.io.IOException
@@ -25,6 +29,7 @@ class FipsDoorServer(
     private val policy: FipsDoorPolicy,
     private val approvedSenders: () -> Set<String>,
     private val innerPath: String,
+    private val pairedSenders: () -> Set<String> = { emptySet() },
     private val nowMs: () -> Long = System::currentTimeMillis,
     private val tagThread: () -> Unit = {},
 ) {
@@ -43,6 +48,7 @@ class FipsDoorServer(
     private val store = LocalRelayEventStore()
     private val limiters = LocalRelayLimiters()
     private val admitLock = Any()
+    private val vouchedClients = ConcurrentHashMap<String, Long>()
 
     @Volatile
     private var running = false
@@ -147,14 +153,30 @@ class FipsDoorServer(
     }
 
     private fun makeRoomForUnprovenMeshConnection(mesh: List<DoorConnection>): Boolean {
-        val unproven = mesh.filter { !it.proven }.sortedBy { it.openedAtMs }
+        val unproven = mesh.filter { !it.proven }.sortedWith(compareBy<DoorConnection> { it.holdsAClientKey }.thenBy { it.openedAtMs })
         if (unproven.size >= MAX_UNPROVEN) {
-            val oldest = unproven.first()
-            oldest.close()
-            connections.remove(oldest.id)
+            drop(unproven.first())
             return true
         }
         return mesh.size < MAX_MESH
+    }
+
+    fun vouchFor(clientKey: String) {
+        val now = nowMs()
+        vouchedClients.entries.removeIf { it.value < now - VOUCH_LIFETIME_MS }
+        if (vouchedClients.size >= MAX_VOUCHED) return
+        vouchedClients[clientKey] = now
+        connections.values.filter { it.side == FipsDoorSide.MESH && clientKey in it.clientKeys }.forEach { proveAs(it, clientKey) }
+    }
+
+    private fun isVouched(clientKey: String): Boolean = vouchedClients[clientKey]?.let { it >= nowMs() - VOUCH_LIFETIME_MS } == true
+
+    private fun demoteConnectionsNoLongerPaired() {
+        val paired = pairedSenders()
+        connections.values.filter { it.side == FipsDoorSide.MESH }.forEach { connection ->
+            val sender = connection.provenSender ?: return@forEach
+            if (sender !in paired && !isVouched(sender)) connection.provenSender = null
+        }
     }
 
     private fun proveAs(connection: DoorConnection, sender: String) = synchronized(admitLock) {
@@ -171,6 +193,7 @@ class FipsDoorServer(
         Thread({
             while (running) {
                 runCatching { Thread.sleep(SWEEP_INTERVAL_MS) }
+                demoteConnectionsNoLongerPaired()
                 closeUnprovenMeshConnectionsPastTheirTime()
             }
         }, "FipsDoor-sweeper").apply { isDaemon = true }.start()
@@ -178,10 +201,7 @@ class FipsDoorServer(
 
     private fun closeUnprovenMeshConnectionsPastTheirTime() {
         val cutoff = nowMs() - UNPROVEN_LIFETIME_MS
-        connections.values.filter { it.side == FipsDoorSide.MESH && !it.proven && it.openedAtMs < cutoff }.forEach {
-            it.close()
-            connections.remove(it.id)
-        }
+        connections.values.filter { it.side == FipsDoorSide.MESH && !it.proven && it.lastProvenOrOpenedAtMs < cutoff }.forEach(::drop)
     }
 
     private fun deliverToAll(event: LocalRelayStoredEvent) {
@@ -202,6 +222,12 @@ class FipsDoorServer(
 
         @Volatile
         var holdsDoorToken: Boolean = false
+
+        val clientKeys: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+        val holdsAClientKey: Boolean get() = clientKeys.isNotEmpty()
+
+        val lastProvenOrOpenedAtMs: Long get() = maxOf(openedAtMs, provenAtMs)
 
         val proven: Boolean get() = provenSender != null
 
@@ -259,7 +285,9 @@ class FipsDoorServer(
                 }
 
                 is FipsDoorVerdict.Pass -> {
-                    verdict.provenSender?.let { proveAs(this, it) }
+                    verdict.keyHolder?.let(clientKeys::add)
+                    val sender = verdict.provenSender ?: verdict.keyHolder?.takeIf(::isVouched)
+                    sender?.let { proveAs(this, it) }
                     commands.handleCommand(text)
                 }
             }
@@ -308,7 +336,18 @@ class FipsDoorServer(
         }
 
         private fun send(message: String) {
+            if (side == FipsDoorSide.MESH && !replyIsForAKeyThisConnectionHolds(message)) return
             sendFrame(LocalRelayWire.OP_TEXT, message.toByteArray(Charsets.UTF_8))
+        }
+
+        private fun replyIsForAKeyThisConnectionHolds(message: String): Boolean {
+            if (!message.startsWith("[\"EVENT\"")) return true
+            val event = runCatching { AmberJson.parse(message).asJsonArrayOrNull()?.getOrNull(2).asJsonObjectOrNull() }.getOrNull() ?: return false
+            val tags = event["tags"].asJsonArrayOrNull() ?: return false
+            return tags.any { tag ->
+                val parts = tag.asJsonArrayOrNull() ?: return@any false
+                parts.size > 1 && parts[0].stringValueOrNull() == "p" && parts[1].stringValueOrNull() in clientKeys
+            }
         }
 
         private fun sendFrame(opcode: Int, payload: ByteArray) {
@@ -327,6 +366,8 @@ class FipsDoorServer(
         const val MAX_MESH = 32
         const val MAX_UNPROVEN = 8
         const val MAX_PROVEN_PER_SENDER = 2
+        const val VOUCH_LIFETIME_MS = 10 * 60_000L
+        private const val MAX_VOUCHED = 64
         const val UNPROVEN_LIFETIME_MS = 120_000L
         private const val SWEEP_INTERVAL_MS = 5_000L
         private const val BACKLOG = 16
