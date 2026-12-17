@@ -1,5 +1,7 @@
 # Amber: Nostr event signer for Android
 
+> **Beta: test with us.** This is a FIPS mesh build of [Amber](https://github.com/greenart7c3/Amber): sign in with your signer over the mesh, no relays needed. It is new and still changing. Try it with throwaway keys, and tell us what breaks: [open an issue](https://github.com/btcforplebs/amber-mesh-bunker/issues).
+
 Amber is a nostr event signer for Android. It allows users to keep their nsec segregated in a single, dedicated app. The goal of Amber is to have your smartphone act as a NIP-46 signing device without any need for servers or additional hardware. "Private keys should be exposed to as few systems as possible as each system adds to the attack surface," as the rationale of said NIP states. In addition to native apps, Amber aims to support all current nostr web applications without requiring any extensions or web servers.
 
 <div align="center">
