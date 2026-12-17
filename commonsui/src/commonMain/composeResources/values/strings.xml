@@ -1245,4 +1245,12 @@ What you can do:
     <string name="bunker_proxy_connecting">Connecting to bunker…</string>
     <string name="bunker_proxy_generate_explanation">Open this URI in your bunker to authorize Amber to act as a proxy for it. Once you approve on the bunker, return here and tap “Wait for connect”.</string>
     <string name="bunker_proxy_wait_for_connect">Wait for connect</string>
+    <string name="fips_bunker">FIPS bunker (no relays)</string>
+    <string name="fips_bunker_sub">Run a FIPS mesh node with its own node key, so NIP-46 clients reach this signer over the mesh with no Nostr relay.</string>
+    <string name="fips_bunker_running">On. Node %1$s</string>
+    <string name="fips_bunker_problem">FIPS bunker could not start: %1$s</string>
+    <string name="fips_bunker_forget">Turn off and forget node key</string>
+    <string name="fips_bunker_over_mesh">Over FIPS mesh (no relays)</string>
+    <string name="fips_bunker_over_mesh_sub">Clients reach this bunker over the FIPS mesh, not through relays. The link carries this device's node npub, not your key.</string>
+    <string name="fips_bunker_not_running">The FIPS node is not running</string>
 </resources>

@@ -1,0 +1,285 @@
+package com.greenart7c3.nostrsigner.fips
+
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayCommandHandler
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayEventStore
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayHandshakeResult
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayLimiters
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayProtocolError
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayServer
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayStoredEvent
+import com.greenart7c3.nostrsigner.common.relays.LocalRelayWire
+import java.io.BufferedOutputStream
+import java.io.EOFException
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
+
+enum class FipsDoorSide { INNER, MESH }
+
+class FipsDoorServer(
+    private val logger: LocalRelayServer.Logger,
+    private val policy: FipsDoorPolicy,
+    private val approvedSenders: () -> Set<String>,
+    private val nowMs: () -> Long = System::currentTimeMillis,
+    private val tagThread: () -> Unit = {},
+) {
+    @Volatile
+    var innerPort: Int = 0
+        private set
+
+    @Volatile
+    var meshPort: Int = 0
+        private set
+
+    private var inner: ServerSocket? = null
+    private var mesh: ServerSocket? = null
+    private val connections = ConcurrentHashMap<Long, DoorConnection>()
+    private val connectionSeq = AtomicLong()
+    private val store = LocalRelayEventStore()
+    private val limiters = LocalRelayLimiters()
+    private val admitLock = Any()
+
+    @Volatile
+    private var running = false
+
+    @Synchronized
+    fun start(innerRequestedPort: Int): Boolean {
+        if (running) return true
+        return try {
+            tagThread()
+            val innerSocket = ServerSocket(innerRequestedPort, BACKLOG, LOOPBACK)
+            val meshSocket = try {
+                ServerSocket(0, BACKLOG, LOOPBACK)
+            } catch (e: IOException) {
+                runCatching { innerSocket.close() }
+                throw e
+            }
+            inner = innerSocket
+            mesh = meshSocket
+            innerPort = innerSocket.localPort
+            meshPort = meshSocket.localPort
+            running = true
+            acceptOn(innerSocket, FipsDoorSide.INNER)
+            acceptOn(meshSocket, FipsDoorSide.MESH)
+            startSweeper()
+            logger.i("FIPS door: Amber on 127.0.0.1:$innerPort, mesh side on 127.0.0.1:$meshPort")
+            true
+        } catch (e: IOException) {
+            logger.e("FIPS door could not listen on port $innerRequestedPort", e)
+            false
+        }
+    }
+
+    @Synchronized
+    fun stop() {
+        running = false
+        listOfNotNull(inner, mesh).forEach { runCatching { it.close() } }
+        inner = null
+        mesh = null
+        innerPort = 0
+        meshPort = 0
+        connections.values.forEach { it.close() }
+        connections.clear()
+        synchronized(store) { store.clear() }
+    }
+
+    private fun acceptOn(socket: ServerSocket, side: FipsDoorSide) {
+        Thread({
+            tagThread()
+            acceptLoop(socket, side)
+        }, "FipsDoor-accept-$side").apply { isDaemon = true }.start()
+    }
+
+    private fun acceptLoop(socket: ServerSocket, side: FipsDoorSide) {
+        while (!socket.isClosed) {
+            val client = try {
+                socket.accept()
+            } catch (_: IOException) {
+                return
+            }
+            val connection = DoorConnection(connectionSeq.incrementAndGet(), client, side, nowMs())
+            if (!admit(connection)) {
+                runCatching { client.close() }
+                continue
+            }
+            Thread({
+                tagThread()
+                try {
+                    connection.serve()
+                } finally {
+                    connections.remove(connection.id)
+                }
+            }, "FipsDoor-$side-${connection.id}").apply { isDaemon = true }.start()
+        }
+    }
+
+    private fun admit(connection: DoorConnection): Boolean = synchronized(admitLock) {
+        if (!running) return false
+        val sameSide = connections.values.filter { it.side == connection.side }
+        val admitted = when (connection.side) {
+            FipsDoorSide.INNER -> sameSide.size < MAX_INNER
+            FipsDoorSide.MESH -> makeRoomForUnprovenMeshConnection(sameSide)
+        }
+        if (admitted) connections[connection.id] = connection else logger.d("FIPS door full on the ${connection.side} side; refused one")
+        admitted
+    }
+
+    private fun makeRoomForUnprovenMeshConnection(mesh: List<DoorConnection>): Boolean {
+        val unproven = mesh.filter { !it.proven }.sortedBy { it.openedAtMs }
+        if (unproven.size >= MAX_UNPROVEN) {
+            val oldest = unproven.first()
+            oldest.close()
+            connections.remove(oldest.id)
+            return true
+        }
+        return mesh.size < MAX_MESH
+    }
+
+    private fun startSweeper() {
+        Thread({
+            while (running) {
+                runCatching { Thread.sleep(SWEEP_INTERVAL_MS) }
+                closeUnprovenMeshConnectionsPastTheirTime()
+            }
+        }, "FipsDoor-sweeper").apply { isDaemon = true }.start()
+    }
+
+    private fun closeUnprovenMeshConnectionsPastTheirTime() {
+        val cutoff = nowMs() - UNPROVEN_LIFETIME_MS
+        connections.values.filter { it.side == FipsDoorSide.MESH && !it.proven && it.openedAtMs < cutoff }.forEach {
+            it.close()
+            connections.remove(it.id)
+        }
+    }
+
+    private fun deliverToAll(event: LocalRelayStoredEvent) {
+        connections.values.forEach { it.maybeDeliver(event) }
+    }
+
+    private inner class DoorConnection(
+        val id: Long,
+        private val socket: Socket,
+        val side: FipsDoorSide,
+        val openedAtMs: Long,
+    ) {
+        private val writeLock = Any()
+        private var output: BufferedOutputStream? = null
+
+        @Volatile
+        var proven: Boolean = false
+            private set
+
+        @Volatile
+        private var closed = false
+
+        private val commands = LocalRelayCommandHandler(
+            connectionId = id,
+            store = store,
+            limiters = limiters,
+            approvedSenders = approvedSenders,
+            send = ::send,
+            close = ::close,
+            onNewEvent = ::deliverToAll,
+        )
+
+        fun serve() {
+            try {
+                runCatching { socket.tcpNoDelay = true }
+                val input = socket.getInputStream().buffered()
+                output = BufferedOutputStream(socket.getOutputStream(), OUTPUT_BUFFER_BYTES)
+                if (!handshake(input)) return
+                while (!closed) {
+                    val text = LocalRelayWire.nextTextMessageUntilClose(
+                        input = input,
+                        onPing = { payload -> sendFrame(LocalRelayWire.OP_PONG, payload) },
+                        onClose = { sendFrame(LocalRelayWire.OP_CLOSE, ByteArray(0)) },
+                    ) ?: return
+                    handle(text)
+                }
+            } catch (e: LocalRelayProtocolError) {
+                logger.d("FIPS door #$id protocol error: ${e.message}")
+            } catch (_: EOFException) {
+            } catch (e: IOException) {
+                if (!closed) logger.d("FIPS door #$id closed: ${e.message}")
+            } finally {
+                close()
+            }
+        }
+
+        private fun handle(text: String) {
+            if (side == FipsDoorSide.INNER) {
+                commands.handleCommand(text)
+                return
+            }
+            when (val verdict = policy.judgeMeshCommand(text)) {
+                is FipsDoorVerdict.Refuse -> {
+                    send(verdict.reply)
+                    if (verdict.closeConnection) close()
+                }
+
+                is FipsDoorVerdict.Pass -> {
+                    if (verdict.provenSender != null) proven = true
+                    commands.handleCommand(text)
+                }
+            }
+        }
+
+        fun maybeDeliver(event: LocalRelayStoredEvent) {
+            if (!closed) commands.maybeDeliver(event)
+        }
+
+        fun close() {
+            if (closed) return
+            closed = true
+            synchronized(writeLock) {
+                runCatching { output?.flush() }
+                output = null
+            }
+            runCatching { socket.close() }
+        }
+
+        private fun handshake(input: java.io.InputStream): Boolean = when (val result = LocalRelayWire.processHandshake(input)) {
+            is LocalRelayHandshakeResult.Accepted -> {
+                sendRaw(result.response)
+                true
+            }
+
+            is LocalRelayHandshakeResult.RespondAndClose -> {
+                sendRaw(result.response)
+                false
+            }
+
+            LocalRelayHandshakeResult.Closed -> false
+        }
+
+        private fun sendRaw(text: String) = synchronized(writeLock) {
+            output?.write(text.toByteArray(Charsets.UTF_8))
+            output?.flush()
+        }
+
+        private fun send(message: String) {
+            sendFrame(LocalRelayWire.OP_TEXT, message.toByteArray(Charsets.UTF_8))
+        }
+
+        private fun sendFrame(opcode: Int, payload: ByteArray) {
+            synchronized(writeLock) {
+                val out = output ?: return
+                runCatching { LocalRelayWire.writeFrame(out, opcode, payload) }.onFailure { close() }
+            }
+        }
+    }
+
+    companion object {
+        const val MAX_INNER = 8
+        const val MAX_MESH = 32
+        const val MAX_UNPROVEN = 8
+        const val UNPROVEN_LIFETIME_MS = 120_000L
+        private const val SWEEP_INTERVAL_MS = 5_000L
+        private const val BACKLOG = 16
+        private const val OUTPUT_BUFFER_BYTES = 16 * 1024
+        private val LOOPBACK: InetAddress = InetAddress.getByAddress("localhost", byteArrayOf(127, 0, 0, 1))
+    }
+}

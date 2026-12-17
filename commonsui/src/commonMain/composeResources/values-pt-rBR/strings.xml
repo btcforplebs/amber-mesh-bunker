@@ -1229,4 +1229,12 @@ O que você pode fazer:
     <string name="bunker_proxy_connecting">Conectando ao bunker…</string>
     <string name="bunker_proxy_generate_explanation">Abra esta URI no seu bunker para autorizar o Amber a atuar como proxy. Depois de aprovar no bunker, volte aqui e toque em “Aguardar conexão”.</string>
     <string name="bunker_proxy_wait_for_connect">Aguardar conexão</string>
+    <string name="fips_bunker">Bunker FIPS (sem relays)</string>
+    <string name="fips_bunker_sub">Executa um nó da malha FIPS com a própria chave de nó, para que clientes NIP-46 alcancem este assinante pela malha sem nenhum relay Nostr.</string>
+    <string name="fips_bunker_running">Ligado. Nó %1$s</string>
+    <string name="fips_bunker_problem">O bunker FIPS não conseguiu iniciar: %1$s</string>
+    <string name="fips_bunker_forget">Desligar e esquecer a chave do nó</string>
+    <string name="fips_bunker_over_mesh">Pela malha FIPS (sem relays)</string>
+    <string name="fips_bunker_over_mesh_sub">Os clientes alcançam este bunker pela malha FIPS, não por relays. O link leva o npub do nó deste aparelho, não a sua chave.</string>
+    <string name="fips_bunker_not_running">O nó FIPS não está em execução</string>
 </resources>

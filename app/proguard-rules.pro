@@ -32,6 +32,8 @@
 
 # Arti (built-in Tor): JNI entry points, and the log callback the native side calls by name
 -keep class com.greenart7c3.nostrsigner.tor.ArtiNative { native <methods>; }
+# FIPS bunker (tools/fips): JNI entry points
+-keep class com.greenart7c3.nostrsigner.fips.FipsNative { native <methods>; }
 -keep interface com.greenart7c3.nostrsigner.tor.ArtiLogCallback { *; }
 -keep class * implements com.greenart7c3.nostrsigner.tor.ArtiLogCallback { public void onLogLine(java.lang.String); }
 

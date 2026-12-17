@@ -1244,4 +1244,12 @@
     <string name="bunker_proxy_connecting">正在连接到 Bunker…</string>
     <string name="bunker_proxy_generate_explanation">在您的 Bunker 中打开此 URI 以授权 Amber 作为其代理。在 Bunker 中批准后，返回此处并点击“等待连接”。</string>
     <string name="bunker_proxy_wait_for_connect">等待连接</string>
+    <string name="fips_bunker">FIPS 地堡（无中继）</string>
+    <string name="fips_bunker_sub">运行一个拥有独立节点密钥的 FIPS 网状节点，让 NIP-46 客户端无需任何 Nostr 中继即可通过网状网络连接此签名器。</string>
+    <string name="fips_bunker_running">已开启。节点 %1$s</string>
+    <string name="fips_bunker_problem">FIPS 地堡无法启动：%1$s</string>
+    <string name="fips_bunker_forget">关闭并忘记节点密钥</string>
+    <string name="fips_bunker_over_mesh">通过 FIPS 网状网络（无中继）</string>
+    <string name="fips_bunker_over_mesh_sub">客户端通过 FIPS 网状网络而不是中继连接此地堡。链接中是本设备的节点 npub，而不是你的密钥。</string>
+    <string name="fips_bunker_not_running">FIPS 节点未运行</string>
 </resources>

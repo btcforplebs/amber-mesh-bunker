@@ -1,0 +1,4 @@
+# Same compiler as Nostr Vault's fips-v2-android, the engine this wraps.
+[toolchain]
+channel = "1.94.1"
+profile = "minimal"

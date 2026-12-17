@@ -1,0 +1,28 @@
+[package]
+name = "amber-fips"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# JNI wrapper around the FIPS mesh engine of Nostr Vault (fips-v2-android,
+# lib nvfips) for Amber's FIPS bunker: a userspace FIPS node with its own node
+# key, Nostr off, that shares one loopback port (the bunker door) on the mesh.
+[lib]
+name = "amber_fips"
+crate-type = ["cdylib"]
+
+[workspace]
+
+[dependencies]
+# Pinned commit of btcforplebs/nostr-vault master (2026-12-17). Never a branch.
+fips-v2-android = { git = "https://github.com/btcforplebs/nostr-vault", rev = "6a0a5710fa0885bc99c972cf65cc4632f8381ae6" }
+jni = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+zeroize = "1"
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "unwind"

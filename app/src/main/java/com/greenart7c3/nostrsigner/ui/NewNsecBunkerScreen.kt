@@ -2,6 +2,7 @@ package com.greenart7c3.nostrsigner.ui
 
 import android.content.ClipData
 import android.content.Context
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +58,9 @@ import com.greenart7c3.nostrsigner.commonsui.copy_to_clipboard
 import com.greenart7c3.nostrsigner.commonsui.create
 import com.greenart7c3.nostrsigner.commonsui.create_nsecbunker_description
 import com.greenart7c3.nostrsigner.commonsui.delete_after
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_not_running
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_over_mesh
+import com.greenart7c3.nostrsigner.commonsui.fips_bunker_over_mesh_sub
 import com.greenart7c3.nostrsigner.commonsui.kill_switch_message
 import com.greenart7c3.nostrsigner.commonsui.name
 import com.greenart7c3.nostrsigner.commonsui.name_cannot_be_empty
@@ -66,6 +72,7 @@ import com.greenart7c3.nostrsigner.commonsui.testing_relay
 import com.greenart7c3.nostrsigner.commonsui.use_this_url_in_your_app
 import com.greenart7c3.nostrsigner.commonsui.wss
 import com.greenart7c3.nostrsigner.commonsui.your_nsec_bunker_has_been_created
+import com.greenart7c3.nostrsigner.fips.FipsBunker
 import com.greenart7c3.nostrsigner.models.Account
 import com.greenart7c3.nostrsigner.okhttp.OkHttpWebSocket
 import com.greenart7c3.nostrsigner.ui.actions.onAddRelay
@@ -87,9 +94,10 @@ fun NewNsecBunkerScreen(
     account: Account,
     navController: NavController,
     modifier: Modifier = Modifier,
-    viewModel: NewBunkerViewModel = viewModel(factory = NewBunkerViewModel.factory(LocalAccountRepository.current, LocalRelayClient.current)),
+    viewModel: NewBunkerViewModel = viewModel(factory = NewBunkerViewModel.factory(LocalAccountRepository.current, LocalRelayClient.current, LocalFipsBunker.current)),
 ) {
     val localBunkerRelay = LocalBunkerRelay.current
+    val fipsBunker = LocalFipsBunker.current
     val form = remember { NewBunkerForm(localBunkerRelay.newBunkerRelays()) }
     val context = LocalContext.current
     val relayClient = LocalRelayClient.current
@@ -117,23 +125,37 @@ fun NewNsecBunkerScreen(
 
             DeleteAfterSetting(selectedIndex = form.deleteAfterIndex, onSelect = { form.deleteAfterIndex = it })
 
-            RelayUrlField(
-                text = form.relayText.value.text,
-                onTextChange = { form.relayText.value = TextFieldValue(it) },
-                onAdd = {
-                    form.addRelay(scope, { accountRepository.getSavedRelays(account) }, relayClient.factory, context)
-                },
-            )
+            if (fipsBunker.isAvailable) {
+                FipsBunkerSwitch(checked = form.overFips, onCheckedChange = { form.overFips = it })
+            }
 
-            BunkerRelayList(relays = form.relays, onRemove = { form.relays.removeAt(it) })
+            if (!form.overFips) {
+                RelayUrlField(
+                    text = form.relayText.value.text,
+                    onTextChange = { form.relayText.value = TextFieldValue(it) },
+                    onAdd = {
+                        form.addRelay(scope, { accountRepository.getSavedRelays(account) }, relayClient.factory, context)
+                    },
+                )
 
+                BunkerRelayList(relays = form.relays, onRemove = { form.relays.removeAt(it) })
+            }
+
+            val fipsNotRunning = stringResource(Res.string.fips_bunker_not_running)
             CreateBunkerButton(
-                hasRelays = form.relays.isNotEmpty(),
+                hasRelays = form.overFips || form.relays.isNotEmpty(),
                 hasName = form.name.text.isNotBlank(),
                 onCreate = {
                     val deleteAfter = deleteAfterToSeconds(parseDeleteAfterType(form.deleteAfterIndex))
-                    viewModel.create(account, form.name.text, form.relays.toList(), form.secret, deleteAfter) {
-                        navController.navigate("NewNsecBunkerCreated/${form.secret}")
+                    scope.launch(Dispatchers.IO) {
+                        val relays = if (form.overFips) fipsDoorRelaysAfterTurningItOn(fipsBunker) else form.relays.toList()
+                        if (relays.isEmpty()) {
+                            ToastManager.toast(fipsNotRunning, fipsNotRunning)
+                            return@launch
+                        }
+                        viewModel.create(account, form.name.text, relays, form.secret, deleteAfter) {
+                            navController.navigate("NewNsecBunkerCreated/${form.secret}")
+                        }
                     }
                 },
             )
@@ -147,6 +169,7 @@ private class NewBunkerForm(initialRelays: List<NormalizedRelayUrl>) {
     var name by mutableStateOf(TextFieldValue(AnnotatedString("")))
     val relays = mutableStateListOf(*initialRelays.toTypedArray())
     var deleteAfterIndex by mutableIntStateOf(DeleteAfterType.NEVER.screenCode)
+    var overFips by mutableStateOf(false)
 
     val relayText = mutableStateOf(TextFieldValue(""))
     val isLoading = mutableStateOf(false)
@@ -196,6 +219,37 @@ internal fun DeleteAfterSetting(
             selectedIndex,
             onSelect = onSelect,
         )
+    }
+}
+
+private suspend fun fipsDoorRelaysAfterTurningItOn(fipsBunker: FipsBunker): List<NormalizedRelayUrl> {
+    if (!fipsBunker.state.value.running) fipsBunker.setEnabled(true)
+    if (!fipsBunker.state.value.running) return emptyList()
+    return listOfNotNull(fipsBunker.doorRelayUrl())
+}
+
+@Composable
+private fun FipsBunkerSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 8.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(Res.string.fips_bunker_over_mesh))
+            Text(
+                text = stringResource(Res.string.fips_bunker_over_mesh_sub),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -332,7 +386,7 @@ fun NewNsecBunkerCreatedScreen(
     account: Account,
     key: String,
     modifier: Modifier = Modifier,
-    viewModel: NewBunkerViewModel = viewModel(factory = NewBunkerViewModel.factory(LocalAccountRepository.current, LocalRelayClient.current)),
+    viewModel: NewBunkerViewModel = viewModel(factory = NewBunkerViewModel.factory(LocalAccountRepository.current, LocalRelayClient.current, LocalFipsBunker.current)),
 ) {
     val settingsStore = LocalSettingsStore.current
     val isLoading = remember(account.npub, key) { mutableStateOf(true) }

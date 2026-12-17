@@ -1227,4 +1227,12 @@ Yang dapat Anda lakukan:
     <string name="bunker_proxy_connecting">Menghubungkan ke bunker…</string>
     <string name="bunker_proxy_generate_explanation">Buka URI ini di bunker Anda untuk mengizinkan Amber bertindak sebagai proksinya. Setelah Anda menyetujui di bunker, kembali ke sini dan ketuk “Tunggu koneksi”.</string>
     <string name="bunker_proxy_wait_for_connect">Tunggu koneksi</string>
+    <string name="fips_bunker">Bunker FIPS (tanpa relay)</string>
+    <string name="fips_bunker_sub">Jalankan node mesh FIPS dengan kunci node sendiri, agar klien NIP-46 menjangkau penanda tangan ini lewat mesh tanpa relay Nostr.</string>
+    <string name="fips_bunker_running">Aktif. Node %1$s</string>
+    <string name="fips_bunker_problem">Bunker FIPS gagal dimulai: %1$s</string>
+    <string name="fips_bunker_forget">Matikan dan lupakan kunci node</string>
+    <string name="fips_bunker_over_mesh">Lewat mesh FIPS (tanpa relay)</string>
+    <string name="fips_bunker_over_mesh_sub">Klien menjangkau bunker ini lewat mesh FIPS, bukan lewat relay. Tautan memuat npub node perangkat ini, bukan kunci Anda.</string>
+    <string name="fips_bunker_not_running">Node FIPS tidak berjalan</string>
 </resources>

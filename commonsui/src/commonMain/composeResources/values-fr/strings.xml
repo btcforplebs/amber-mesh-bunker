@@ -1229,4 +1229,12 @@ Ce que vous pouvez faire :
     <string name="bunker_proxy_connecting">Connexion au bunker…</string>
     <string name="bunker_proxy_generate_explanation">Ouvrez cette URI dans votre bunker pour autoriser Amber à agir comme proxy. Une fois approuvée dans le bunker, revenez ici et appuyez sur « Attendre la connexion ».</string>
     <string name="bunker_proxy_wait_for_connect">Attendre la connexion</string>
+    <string name="fips_bunker">Bunker FIPS (sans relais)</string>
+    <string name="fips_bunker_sub">Fait tourner un nœud du maillage FIPS avec sa propre clé de nœud, pour que les clients NIP-46 joignent ce signataire par le maillage sans relais Nostr.</string>
+    <string name="fips_bunker_running">Activé. Nœud %1$s</string>
+    <string name="fips_bunker_problem">Le bunker FIPS n'a pas pu démarrer : %1$s</string>
+    <string name="fips_bunker_forget">Désactiver et oublier la clé du nœud</string>
+    <string name="fips_bunker_over_mesh">Par le maillage FIPS (sans relais)</string>
+    <string name="fips_bunker_over_mesh_sub">Les clients joignent ce bunker par le maillage FIPS, pas par des relais. Le lien contient le npub du nœud de cet appareil, pas ta clé.</string>
+    <string name="fips_bunker_not_running">Le nœud FIPS ne tourne pas</string>
 </resources>

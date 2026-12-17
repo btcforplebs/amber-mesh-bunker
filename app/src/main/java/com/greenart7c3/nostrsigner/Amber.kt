@@ -15,6 +15,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.SingletonImageLoader
 import com.greenart7c3.nostrsigner.data.SettingsStore
 import com.greenart7c3.nostrsigner.database.AccountDatabases
+import com.greenart7c3.nostrsigner.fips.FipsBunker
 import com.greenart7c3.nostrsigner.models.AmberSettings
 import com.greenart7c3.nostrsigner.models.TimeUtils as AmberTimeUtils
 import com.greenart7c3.nostrsigner.models.UpdateCheckFrequency
@@ -185,6 +186,8 @@ class Amber :
 
     val localBunkerRelay by lazy { LocalBunkerRelayServer(this, this, accountDatabases, relayClient) }
 
+    val fipsBunker by lazy { FipsBunker(this, accountDatabases, relayClient) }
+
     val bunkerResponder by lazy { BunkerResponder(this, this, accountDatabases, relayClient, applicationIOScope, localBunkerRelay) { getMainActivity() } }
 
     val notificationSubscription: NotificationSubscription by lazy {
@@ -325,6 +328,7 @@ class Amber :
                 HttpClientManager.getHttpClient(true)
 
                 localBunkerRelay.startIfEnabled()
+                fipsBunker.startIfEnabled()
 
                 launch(Dispatchers.Main) {
                     if (!processLifecycleObserverRegistered) {

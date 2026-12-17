@@ -198,6 +198,7 @@ android {
             named(flavor) {
                 kotlin.directories.add("src/tor/java")
                 jniLibs.directories.add("src/tor/jniLibs")
+                jniLibs.directories.add("src/fips/jniLibs")
             }
         }
         // The Zapstore flavor is the offline app: it reuses the offline manifest that
@@ -237,6 +238,7 @@ android {
         // Already stripped by tools/arti/build.sh; ship it byte-identical to the
         // committed file so it can be checked against a rebuild of tools/arti.
         jniLibs.keepDebugSymbols += "**/libamber_arti.so"
+        jniLibs.keepDebugSymbols += "**/libamber_fips.so"
     }
 }
 
