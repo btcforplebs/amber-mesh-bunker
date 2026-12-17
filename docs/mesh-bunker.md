@@ -1,0 +1,138 @@
+# Amber Mesh Bunker: NIP-46 over FIPS, no relays
+
+Hi! This branch adds one new kind of NIP-46 bunker to Amber. A client reaches
+it over the [FIPS](https://github.com/jmcorgan/fips) mesh, end to end
+encrypted, with **no Nostr relay** in the path. Everything else in Amber
+(NIP-55, the relay bunker, the local bunker relay, permissions) works as
+before, and the new code stays off until a user turns it on.
+
+## Why
+
+A relay bunker needs a relay that both sides can reach. That relay sees who
+talks to whom and when, and if it goes down, signing stops. With FIPS, the
+phone and the client reach each other directly by public key, so no third
+party carries or times the requests.
+[Nostr Vault](https://github.com/btcforplebs/nostr-vault) on Android already
+signs in with these links, and Clave on iOS does the same thing.
+
+## How a user sees it
+
+Add a nsecbunker → turn on **Over FIPS mesh (no relays)** → Create. The link
+looks like this:
+
+```text
+bunker://<signer pubkey>?fips=<node npub>&fips_port=80&secret=<secret>
+```
+
+It has no `relay=`. If the node isn't running, Amber shows no link, and
+there is never a relay fallback. **Relays → FIPS bunker** shows the node's
+status and has *Turn off and forget node key*.
+
+## What runs where
+
+- **The FIPS node runs inside Amber's own process.** The native library
+  `libamber_fips.so` (`tools/fips`) is built from upstream FIPS
+  [v0.5.4](https://github.com/jmcorgan/fips/releases/tag/v0.5.4), which is
+  published on crates.io as `fips-mesh` and pinned as `=0.5.4`. `Cargo.lock`
+  pins its checksum. It starts when the FIPS bunker is on and stops with
+  Amber.
+- **There is no VPN.** The node uses FIPS's app-owned TUN, so it needs no
+  `VpnService`, no VPN profile and no system routing change. Other apps
+  never see the mesh.
+- **The node has its own key and never touches the nsec.** The node key is
+  random, wrapped by its own Android Keystore key, and refused if it equals
+  any account or signer key. Account keys stay where they always were;
+  signing still goes through `Account.sign()` and the normal permission
+  checks.
+- **Nostr is off in the node.** It publishes no advert, uses no relay and
+  does no rendezvous. Rust accepts only `public_seeds`, `udp_bind` and
+  `udp_port` from Kotlin, and tests refuse anything else.
+
+```text
+client ──FIPS mesh──▶ node (in Amber) ──▶ smoltcp stack ──▶ 127.0.0.1:<mesh side>
+                                                              FipsDoorServer
+                                                                   │
+                       Amber's relay client ◀── ws://127.0.0.1:<inner>/<token>
+```
+
+- The client dials the node npub on mesh port **80**.
+- A userspace TCP stack (`tools/fips/src/vendor/stack.rs`, MIT, vendored from
+  Nostr Vault with a source note) splices each mesh TCP connection to the
+  door's **mesh side**, an ephemeral loopback port.
+- `FipsDoorServer` is a guarded version of Amber's local bunker relay
+  (`LocalRelayCommandHandler`). Amber's own relay client connects to its
+  **inner side**: port 7787 (debug 7788, benchmark 7789), with a random path
+  token. From there the request is handled like any other NIP-46 request.
+
+## Ports and NAT
+
+- **Dial out only.** In production the node's UDP transport is
+  `outbound_only`. It dials the public FIPS seeds (`fips1.iris.to:51820`,
+  `fips2.iris.to:51820`) from an ephemeral port and opens no listening port.
+  It works behind NAT with no port forward or UPnP, as long as outbound UDP
+  is allowed.
+- **No network-facing TCP.** Both door ports bind `127.0.0.1`. The inner side
+  answers 404 to anyone without the token, so other apps on the phone can't
+  use it or hold its slots.
+- Debug builds can bind UDP to `127.0.0.1:<port>` (`files/fips_test_udp`) for
+  on-device tests; the link then also carries `fips_addr=`.
+
+## What the door lets through from the mesh
+
+- `EVENT` only of kind 24133, and only if every `p` tag is a signer key on
+  this phone. Messages over 64 KiB close the connection.
+- `REQ` only for kind 24133 replies to keys that aren't signer keys, and a
+  reply is delivered only to a connection that proved it holds that key: a
+  fresh (60 s), verified, never-seen request signed by it.
+- Clients paired through the door, or that just passed the connect secret,
+  keep their connections (at most 2 each). Strangers share 8 unproven slots
+  that expire after 120 s, and connections that proved no key are evicted
+  first.
+- No total serve cap, so a stranger can't switch sharing off. Each visitor
+  is limited to 256 MiB per sharing session, and a watcher shares the door
+  again if sharing ever stops.
+- Client icons from a connect through the door are not fetched, and the
+  door token is redacted from logcat, the in-app log and *Share logs*.
+
+## Rebuilding the native library
+
+The compiler is pinned (`rust-toolchain.toml`, 1.94.1). You also need
+`cargo-ndk` and NDK 28.2.13676358.
+
+```sh
+cd tools/fips
+cargo test
+./build.sh arm64-v8a      # no argument: every ABI
+shasum -a 256 ../../app/src/fips/jniLibs/arm64-v8a/libamber_fips.so
+# dce873ef465fa886abd10af0acc8b2fbd57a2bf7d5e74701528ae594fcf3587a
+```
+
+The build uses `--locked` and remaps local paths, and two clean builds gave
+the same file. [`tools/fips/README.md`](../tools/fips/README.md) has the
+details.
+
+## Review status
+
+- Reviewed by Tron. A replay lockout, a serve cap that switched sharing off,
+  local apps holding the door's slots, and the door token in exported logs
+  were all fixed, and Tron passed each fix.
+- Second review by Ted. A stranger reading a client's reply traffic (A-S1)
+  and a stranger evicting a client while it pairs (A-S2) are fixed here,
+  with tests. Tron re-checks next.
+- Emulator proof: Nostr Vault signed in and posted through this bunker with
+  both apps blocked from sending anything off the device, and Amber sent 0
+  packets out.
+
+## Known limits
+
+- Only `arm64-v8a` is committed. Other ABIs hide the option until
+  `build.sh` is run for them.
+- Reaching the node by npub through the public seeds hasn't been tested end
+  to end; the proofs used a loopback address.
+- The node, the stack and the nsec share Amber's process. The engine API
+  never sees the nsec, but a memory-safety bug anywhere in the process could.
+  Most of the code is Rust.
+- The engine still lets one mesh peer open 6 connections. Lowering that to
+  3 needs a library rebuild.
+- The door token is never rotated. It only opens the inner side, which
+  carries ciphertext and can't forge signatures.
